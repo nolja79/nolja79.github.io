@@ -167,6 +167,14 @@ body.touch.auto #tF{display:none}
 .tb2 li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
 @media(max-height:480px) and (orientation:landscape){.tb2{margin:4px 0}.tb2 ul{padding:3px 12px}.tb2 li{padding:0;font-size:14px;line-height:1.5}.tb2+p,.tb2+.line{margin:4px 0}#ov .center:has(.tb2) .big{font-size:26px!important}}
 .rm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}.rm>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.rm button{min-height:38px;padding:4px 12px;font-size:15px}.rm button.on{background:var(--blue);color:#fff}.rm b{background:#dceaff;border-radius:8px;padding:5px 12px;text-align:center}.rm div b{min-width:9em}
+#goal{position:absolute;left:50%;top:84px;transform:translateX(-50%);max-width:min(640px,54vw);background:#15181fd9;color:#fff;border-radius:8px;padding:6px 14px;font-weight:700;font-size:18px;line-height:1.45;text-align:center;z-index:1}
+.gt{margin-bottom:5px}.gq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.gq span{color:#fff;border-radius:6px;padding:4px 12px;font-weight:700}#ov .gq{justify-content:flex-start;margin:10px 0 14px;font-size:19px}
+body.st:not(.stf) .team.b{display:none}body.st #say{top:36%}#hud .gq span{font-size:17px;padding:2px 9px}
+.tour button:disabled{opacity:.5}.tour small{font-size:15px}.stars{font-size:52px;margin:0;color:#e0a100}#hud .gq b,#ov .gq b{background:#fff;color:#15181f;border-radius:4px;padding:0 7px;margin-right:7px}.two .adv{background:var(--yel);color:#15181f}
+@media(max-width:820px){.two .adv{flex:1 1 100%}}
+body.touch.auto.stq #tF{display:grid}
+@media(max-width:820px) and (orientation:portrait){body.touch #goal{top:168px;max-width:none;width:92vw;font-size:16px;padding:5px 8px}#hud .gq span{font-size:15px}}
+@media(max-height:480px) and (orientation:landscape){body.touch #goal{top:58px;max-width:52vw;font-size:14px;padding:3px 8px;line-height:1.35}#hud .gq span{font-size:13px;padding:1px 7px}body.st #find{top:56%}body.touch.st #tP{left:auto;right:12px;margin:0;top:62px}}
 </style>
 </head>
 <body>
@@ -184,7 +192,7 @@ body.touch.auto #tF{display:none}
   <div id="score" class="big"></div>
   <div class="team b"><span id="rn"></span><div class="bar"><i id="hpB"></i></div></div>
   <div id="cross"></div><div id="hitm" class="big"></div><div id="say" class="big" role="status"></div>
-  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="itm" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
+  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="goal" hidden></div><div id="itm" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
   <div id="lz" class="tc"><div id="stick"><i></i></div></div>
   <button class="tb tc" id="tF" aria-label="발사"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="27"/><path d="M50 6v26M50 68v26M6 50h26M68 50h26"/></svg></button>
   <button class="tb tc" id="tJ" aria-label="점프"><svg viewBox="0 0 100 100"><path d="M50 88V16M20 46l30-32 30 32"/></svg></button>
