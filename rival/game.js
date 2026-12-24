@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-const WIN=3, SEG=15, SEGS=3, LOCK=3, QTIME=30, MISS=10;
+const WIN=3, SEG=20, SEGS=3, LOCK=3, QTIME=30, MISS=10;
 const GUNS={
  blaster:{n:'블래스터',t:'균형 잡힌 기본 무기',p:0,dmg:12,rate:.18,ammo:16,speed:75,spread:.006,auto:1,col:'#1479f0'},
  shotgun:{n:'샷건',t:'가까이에서 아주 강해요',p:80,dmg:7,pel:7,rate:.7,ammo:6,speed:60,spread:.06,col:'#f08a1c'},
@@ -402,9 +402,15 @@ const pickItem=start=>new Promise(done=>{const ks=mix(Object.keys(ITEMS).filter(
  $('#ov').hidden=false;$('#ov').innerHTML=`<div role="dialog" aria-modal="true"><header class="big">정답! 아이템을 하나 고르세요</header><section><div class="items">${ks.map((k,i)=>`<button data-a="${i}" data-item="${k}" style="background:${ITEMS[k].col}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${ITEMS[k].ic}" fill="#fff"/></svg><strong>${i+1}. ${ITEMS[k].n}</strong><span>${ITEMS[k].t}</span></button>`).join('')}</div></section></div>`;
  QK={ans:i=>{if(!ready||!ks[i])return;const k=ks[i];QK=null;$('#ov').hidden=true;$('#ov').innerHTML='';snd.win();if(ITEMS[k].now){ITEMS[k].now();M.item=null}else M.item=k;done()}};
  holdOv(1).then(ok=>ready=ok);if(N){const k=QK;setTimeout(()=>{if(QK===k){ready=true;k.ans(0)}},12000)}});
-const qKey=q=>{const t=q.q.replace(/<[^>]*>/g,''),s=[S.pack,q.ui,q.gi,(t.match(/[\d.]+/g)||[]).length>1?(t.match(/[\d.]+/g)).sort():t,q.fig||'',q.a].join('|');let h=5381,k=52711;for(let i=0;i<s.length;i++){h=h*33^s.charCodeAt(i);k=k*31^s.charCodeAt(i)}return((h>>>0)*1024+(k>>>22)).toString(36)};
+const seeded=(sd,f)=>{const o=Math.random;let a=sd>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=o}};
+const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const qSpec=()=>{const q=nextQ();return{k:S.pack,u:q.ui,g:q.gi,s:q.sd}};
+const qFrom=d=>{const p=d&&typeof d.k=='string'&&PACKS.find(p=>p.id==d.k);if(!p||!int(d.u,0,p.units.length-1)||!int(d.g,0,p.units[d.u].g.length-1)||!int(d.s,0,4294967295))return nextQ();const u0=U;let q;try{U=p.units;q={...seeded(d.s,()=>make(d.u,d.g)),gi:d.g,sd:d.s,pk:p.id}}finally{U=u0}
+ const k=qKey(q);if(!S.seen.includes(k))S.seen.push(k);return q};
+const book=q=>!q.pk||q.pk==S.pack?S:S.pk[q.pk]=Object.assign({star:{},stat:{},wrong:[],unit:0},S.pk[q.pk]);
+const qKey=q=>{const t=q.q.replace(/<[^>]*>/g,''),s=[q.pk||S.pack,q.ui,q.gi,(t.match(/[\d.]+/g)||[]).length>1?(t.match(/[\d.]+/g)).sort():t,q.fig||'',q.a].join('|');let h=5381,k=52711;for(let i=0;i<s.length;i++){h=h*33^s.charCodeAt(i);k=k*31^s.charCodeAt(i)}return((h>>>0)*1024+(k>>>22)).toString(36)};
 const freshQ=(u,g)=>{const at=new Map(S.seen.map((k,i)=>[k,i])),n=U[u].g.length;let best=null,old=1e9;
- for(let i=0;i<Math.max(60,n*6);i++){const j=i<12?g:R(0,n-1),q={...make(u,j),gi:j},k=qKey(q),a=at.has(k)?at.get(k):-1;if(a<old){old=a;best=[q,k]}if(a<0)break}
+ for(let i=0;i<Math.max(60,n*6);i++){const j=i<12?g:R(0,n-1),sd=newSeed(),q={...seeded(sd,()=>make(u,j)),gi:j,sd},k=qKey(q),a=at.has(k)?at.get(k):-1;if(a<old){old=a;best=[q,k]}if(a<0)break}
  S.seen=S.seen.filter(k=>k!=best[1]);S.seen.push(best[1]);if(S.seen.length>4000)S.seen.splice(0,S.seen.length-4000);return best[0]};
 const nextQ=()=>{
  if(M.again.length&&Math.random()<.35){const[u,g]=M.again.shift();return freshQ(u,g)}
@@ -415,7 +421,7 @@ const askQ=(q,{head,pick,fix}={})=>new Promise(done=>{
  $('#ov').hidden=false;$('#ov').innerHTML=`<div role="dialog" aria-modal="true"><header class="big">${head}</header><section class="qz"><div>${pick?`<p class="lab">무기 고르기</p><div class="guns">${[...new Set([...S.guns,gunNow()])].map(g=>`<button data-gun="${g}" class="${g==gunNow()?'on':''}">${GUNS[g].n}${S.guns.includes(g)?'':' (주운 무기)'}</button>`).join('')}</div>`:''}<div class="row"><p id="q">${fmt(q.q)}</p><div class="fig">${q.fig||''}</div></div></div><div>${fix?'':'<div class="clock"><span class="bar"><i id="qbar"></i></span><b id="qsec">'+QTIME+'초</b></div><p class="miss" id="warn">조심! 틀리거나 시간이 지나면 체력이 '+MISS+'% 줄어요.</p>'}<div id="ans">${q.c.map((x,i)=>`<button data-a="${i}"><em>${i+1}</em><span>${fmt(x)}${q.u&&/\d/.test(x)?' '+q.u:''}</span></button>`).join('')}</div><div class="line" style="margin-top:10px"><button id="hint">힌트 보기</button><button id="${fix?'stop':'quit'}" style="margin-left:auto">그만하기</button></div><div id="msg" aria-live="polite"></div></div></section></div>`;$('#ov').scrollTop=0;const me0=M;
  const fin=ok=>{QK=null;$('#ov').hidden=true;$('#ov').innerHTML='';done(ok)};
  QK={ans:async(i,late)=>{if(st||!late&&q.c[i]===undefined)return;st=1;$('#warn')?.remove();const ok=q.c[i]===q.a,m=M;
-   if(!fix){if(!ok){me.hp=Math.max(1,me.hp-MISS);if(!$('#hud').hidden)hud()}const s=S.stat[q.ui]=S.stat[q.ui]||[0,0];s[1]++;M.n++;if(ok){s[0]++;M.ok++;M.coin+=5;S.coin+=5}else{S.wrong.push(q);S.wrong=S.wrong.slice(-40);M.again.push([q.ui,q.gi])}}
+   if(!fix){if(!ok){me.hp=Math.max(1,me.hp-MISS);if(!$('#hud').hidden)hud()}const B=book(q),s=B.stat[q.ui]=B.stat[q.ui]||[0,0];s[1]++;M.n++;if(ok){s[0]++;M.ok++;M.coin+=5;S.coin+=5}else{B.wrong.push(q);B.wrong=B.wrong.slice(-40);if(B===S)M.again.push([q.ui,q.gi])}}
    save();document.querySelectorAll('#ans button').forEach((b,j)=>{b.disabled=true;if(q.c[j]===q.a)b.classList.add('ok');else if(j==i)b.classList.add('no')});
    if(ok){snd.ok();$('#msg').innerHTML='<div class="note"><b>정답!</b></div>';await wait(550);if(QK&&M===m)fin(true)}
    else{st=3;snd.no();$('#msg').innerHTML=`<div class="note bad"><b>${late?'시간이 다 됐어요! ':''}정답은 ${fmt(q.a)}${q.u&&/\d/.test(q.a)?' '+q.u:''}</b>${fmt(q.e)}</div>${fix?'':`<p class="miss">체력이 ${MISS}% 줄었어요. 지금 체력 ${Math.ceil(me.hp)}</p>`}<p class="center"><button class="go" id="got">알겠어!</button></p>`;$('#hint').disabled=true;const g=$('#got');g.disabled=true;g.scrollIntoView({block:'end'});await wait(1500);if(g.isConnected){st=2;g.disabled=false;g.focus();if(N){g.textContent='알겠어! (10초 뒤 자동)';setTimeout(()=>{if(g.isConnected)g.click()},10000)}}}},
@@ -517,7 +523,7 @@ rec:()=>{const t=Object.values(S.stat).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]
 fix:()=>`<h2>오답 훈련</h2><p>${S.wrong.length?`틀렸던 문제 ${S.wrong.length}개가 남아 있어요. 다시 맞히면 문제가 사라지고 코인 5개를 받아요.`:'틀린 문제가 없어요. 대결에서 틀린 문제가 여기에 모여요.'}</p><button class="go" id="train" ${S.wrong.length?'':'disabled'}>훈련 시작</button>`};
 const sw=c=>`<canvas class="sw" width="34" height="34" data-c="${c}"></canvas>`;
 const show=(v=view)=>{if(N&&!M&&v!='net')netClose();if(T&&!M&&v!='team')tClose();view=v;$('#sheet').innerHTML=V[v]();document.querySelectorAll('canvas.sw').forEach(e=>{const x=e.getContext('2d');x.fillStyle=e.dataset.c;x.fillRect(0,0,34,34)});$('#sheet').classList.toggle('full',v!='duel');$('#vs').hidden=v!='duel';$('#vs').innerHTML=`<div class="me"><strong>나</strong>${rank()}</div><div class="you"><strong>${rvn()}</strong>${DIFF[S.diff].n}</div>`;$('#coin').textContent=S.coin+' 코인';$('#snd').textContent=S.mute?'소리 켜기':'소리 끄기';document.querySelectorAll('#top [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));markCtl()};
-const NV=4,NID='bytaion-mathrival-';
+const NV=5,NID='bytaion-mathrival-';
 const NA=['용감한','빠른','씩씩한','똑똑한','반짝이는','신나는','힘센','날쌘','침착한','유쾌한','멋진','번개 같은','든든한','재빠른','당당한','행복한'];
 const NB=['호랑이','독수리','돌고래','판다','여우','사자','펭귄','고래','다람쥐','치타','부엉이','곰','토끼','용','로봇','수달'];
 const own=(o,k)=>typeof k=='string'&&Object.prototype.hasOwnProperty.call(o,k);
@@ -546,7 +552,7 @@ const netOpen=async code=>{
  p.on('disconnected',()=>setTimeout(()=>{if(N===n&&!n.hi&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},2000));
  p.on('error',e=>{if(N!==n||n.hi)return;if(e.type=='unavailable-id'&&!n.ready)return netOpen();if(e.type=='peer-unavailable'){n.miss=true;setTimeout(()=>{if(n.miss)n.tryP()},4000)}})};
 const netTake=(n,c)=>{n.c=c;viaR=!!c.relay;c.on('data',d=>{if(N===n&&n.c===c&&!n.dead&&d&&typeof d=='object')netMsg(d)});c.on('close',()=>{if(N===n&&n.c===c)netLost()});netHi();if(!c.relay){n.r.close();n.r=null}};
-const netHi=()=>netSend({t:'hi',v:NV,nick:S.nick,shirt:S.shirt,hair:S.hair,gun:S.gun});
+const netHi=()=>netSend({t:'hi',v:NV,nick:S.nick,shirt:S.shirt,hair:S.hair,gun:S.gun,q:[S.pack,S.unit]});
 const netIn=(n,c)=>{const no=d=>{try{c.send(d)}catch(e){}setTimeout(()=>c.close(),800)};
  c.on('data',d=>{if(N!==n||!d||typeof d!='object')return;if(n.c===c){if(!n.dead)netMsg(d);return}if(d.t!='hi')return;if(d.v!==NV)return no({t:'hi',v:NV});if(n.c)return no({t:'full'});n.c=c;netHi();netMsg(d)});
  c.on('close',()=>{if(N===n&&n.c===c)netLost()})};
@@ -561,8 +567,8 @@ const netMsg=d=>{const n=N,now=performance.now();n.last=now;const cur=M&&d.ph===
   case'team':if(!n.host&&!n.hi)d.v===NV?tEnter(d):netFail('게임 버전이 서로 달라요. 모두 새로고침해 주세요.');return;
   case'bye':return netLost(true,d.idle);case'act':return nAct();
   case'hi':if(n.hi)return;if(d.v!==NV)return netFail('게임 버전이 서로 달라요. 두 사람 모두 새로고침해 주세요.');
-   n.peer={nick:d.nick,shirt:own(SHIRT,d.shirt)?d.shirt:'blue',hair:own(HAIR,d.hair)?d.hair:null,gun:own(GUNS,d.gun)?d.gun:'blaster'};n.hi=true;clearTimeout(n.to);n.tk=now;n.tick=setInterval(netTick,50);snd.win();show('net');
-   if(n.host)setTimeout(()=>{if(N===n&&n.hi&&!M)netMatch()},1800);return;
+   n.peer={nick:d.nick,shirt:own(SHIRT,d.shirt)?d.shirt:'blue',hair:own(HAIR,d.hair)?d.hair:null,gun:own(GUNS,d.gun)?d.gun:'blaster'};n.hi=true;n.pk=d.q;clearTimeout(n.to);n.tk=now;n.tick=setInterval(netTick,50);snd.win();show('net');
+   if(n.host)setTimeout(()=>{if(N===n&&n.hi&&!M)netMatch()},3000);return;
   case'match':if(!n.host&&n.hi)netBegin(d.map,d.u);return}
  if(!M)return;
  switch(d.t){
@@ -577,7 +583,7 @@ const netMsg=d=>{const n=N,now=performance.now();n.last=now;const cur=M&&d.ph===
  if(n.host)return;
  switch(d.t){
   case'round':if(int(d.r,1,99)&&int(d.ph,1,9999)){netField(d);netQuiz(true)}return;
-  case'seg':if(int(d.ph,1,9999)){M.ph=d.ph;netSeg()}return;
+  case'seg':if(int(d.ph,1,9999)){M.ph=d.ph;M.q=d.q;netSeg()}return;
   case'go':if(cur&&mode=='quiz')netCount();return;
   case'end':if(cur)netEnd(!d.w);return;
   case'fin':netFin()}};
@@ -591,17 +597,17 @@ const netTick=()=>{const n=N,now=performance.now();if(!n)return;if(now-n.tk>3000
 const netMatch=()=>{count1('play');const map=N.map||S.map;netSend({t:'match',map,u:S.unit});netBegin(map,S.unit);netRound()};
 const netBegin=(map,u)=>{const n=N;n.map=n.map||S.map;S.map=map=='block'?'block':'river';M={a:0,b:0,bag:[],again:[],n:0,ok:0,coin:0,round:0,seg:0,ph:0};n.ag=n.ag2=false;n.mine=n.theirs=0;n.tg=null;
  buildArena(int(u,0,12)?u:0);actors();$('#menu').hidden=true;$('#ov').hidden=true;$('#ov').innerHTML='';mode='quiz'};
-const netRound=()=>{const d={t:'round',r:M.round+1,ph:M.ph+1,z:S.map=='river'?nextZone():-1};netField(d);d.guns=loot.filter(l=>l.type=='gun').map(l=>l.gun);netSend(d);netQuiz(true)};
-const netField=d=>{const s=N.host?1:-1;M.round=d.r;M.ph=d.ph;M.seg=0;clearFx();if(S.map=='river')setZone(int(d.z,0,ZONES.length-1)?d.z:0);resetLoot(Array.isArray(d.guns)?d.guns:null);M.gun=null;M.ammo=GUNS[S.gun].ammo*2;N.tg=null;
+const netRound=()=>{const d={t:'round',r:M.round+1,ph:M.ph+1,z:S.map=='river'?nextZone():-1,q:qSpec()};netField(d);d.guns=loot.filter(l=>l.type=='gun').map(l=>l.gun);netSend(d);netQuiz(true)};
+const netField=d=>{const s=N.host?1:-1;M.round=d.r;M.ph=d.ph;M.seg=0;M.q=d.q;clearFx();if(S.map=='river')setZone(int(d.z,0,ZONES.length-1)?d.z:0);resetLoot(Array.isArray(d.guns)?d.guns:null);M.gun=null;M.ammo=GUNS[S.gun].ammo*2;N.tg=null;
  Object.assign(me,{x:0,y:BASE,z:SPAWN*s,vy:0,vx:0,vz:0,yaw:s>0?0:Math.PI,pitch:0,hp:100,cool:0,dash:0,dcd:0});Object.assign(bot,{x:0,y:BASE,z:-SPAWN*s,vy:0,hp:100,ammo:BOT_AMMO,yaw:s>0?Math.PI:0,run:0});foe.visible=true;mine.visible=false};
 const netQuiz=async start=>{const m=M,ph=M.ph,n=N,off=()=>M!==m||M.ph!==ph||N!==n;mode='quiz';M.item=null;
- const ok=await askQ(nextQ(),{head:start?`${M.round}라운드 ${placeName()?'· '+placeName():'준비 문제'}`:'작전 타임: 맞히면 아이템 획득',pick:true});if(off())return;
+ const ok=await askQ(qFrom(M.q),{head:start?`${M.round}라운드 ${placeName()?'· '+placeName():'준비 문제'}`:'작전 타임: 맞히면 아이템 획득',pick:true});if(off())return;
  if(ok){await pickItem(start);if(off())return}
  $('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big">준비 끝!</header><section><p><b id="nw"></b> 아직 문제를 풀고 있어요. 잠깐만 기다려요.</p><div class="line"><button id="quit">그만하기</button></div></section></div>';$('#nw').textContent=rname()+' 친구가';
  n.mine=ph;netSend({t:'rdy',ph});netGo()};
 const netGo=()=>{const n=N;if(n.host&&mode=='quiz'&&n.mine==M.ph&&n.theirs==M.ph){netSend({t:'go',ph:M.ph});netCount()}};
 const netCount=()=>{$('#ov').hidden=true;$('#ov').innerHTML='';count(!M.seg)};
-const netTimeUp=()=>{const a=Math.min(100,me.hp),b=Math.min(100,bot.hp);if(M.seg>=SEGS&&a!=b)return netOver(a>b);M.ph++;netSend({t:'seg',ph:M.ph});netSeg()};
+const netTimeUp=()=>{const a=Math.min(100,me.hp),b=Math.min(100,bot.hp);if(M.seg>=SEGS&&a!=b)return netOver(a>b);M.ph++;M.q=qSpec();netSend({t:'seg',ph:M.ph,q:M.q});netSeg()};
 const netSeg=async()=>{const m=M,ph=M.ph;netCalm();me.hp=Math.max(1,me.hp);snd.tick();say(M.seg>=SEGS?'연장전!':'작전 타임!',1000);await wait(1100);if(M===m&&M.ph===ph)netQuiz()};
 const netCalm=()=>{mode='over';firing=zoom=false;clearFx();$('#ov').hidden=true;$('#ov').innerHTML=''};
 const netDead=()=>{if(N.host)return netOver(false);mode='over';firing=zoom=false;netSend({t:'dead',ph:M.ph})};
@@ -614,11 +620,15 @@ const netPause=()=>{if(mode!='fight')return;unlock();firing=zoom=false;touch.fir
 const stepPeer=dt=>{const t=N.tg;if(t){const x=bot.x,z=bot.z,k=Math.hypot(t[0]-x,t[2]-z)>6?1:Math.min(1,dt*14);bot.x+=(t[0]-x)*k;bot.y+=(t[1]-bot.y)*k;bot.z+=(t[2]-z)*k;const a=t[3]+Math.PI-bot.yaw;bot.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*k;foe.head.rotation.x=-t[4]*.7;const v=dt?Math.hypot(bot.x-x,bot.z-z)/dt:0;bot.run+=(Math.min(1,v/5)-bot.run)*Math.min(1,dt*10)}
  foe.position.set(bot.x,bot.y,bot.z);foe.rotation.y=bot.yaw;foe.flash=(foe.flash||0)-dt;foe.scale.setScalar(foe.flash>0?1.07:1);pose(foe,clock,bot.run||0,true)};
 const netLink=()=>location.href.split(/[?#]/)[0]+'?r='+N.code;
+const rmPick=()=>`<div class="rm"><span class="lab">문제팩</span><div>${PACKS.map(p=>`<button data-pack="${p.id}" class="${S.pack==p.id?'on':''}">${p.n}</button>`).join('')}</div><div><button data-ru="-1" aria-label="앞 단원">◀</button><b>${rmUnit(pack(),S.unit)}</b><button data-ru="1" aria-label="다음 단원">▶</button></div></div>`;
+const rmUnit=(p,u)=>u==12?'전 단원':p.units[u]?.n||'전 단원';
+const rmShow=q=>{const p=Array.isArray(q)&&PACKS.find(p=>p.id===q[0]);return p&&int(q[1],0,12)?`<p class="rm"><span class="lab">문제팩</span><b>${p.n} · ${rmUnit(p,q[1])}</b></p>`:''};
+const rmSay=()=>{const c=$('#ncode')?.value;if(T?.net&&T.host&&!T.play)tLobby();else show();if(c&&$('#ncode'))$('#ncode').value=c};
 V.net=()=>{if(!S.nick)newNick();const n=N,web=/^http/.test(location.protocol);
- if(n?.hi)return`<h2>${rname()} 친구를 만났어요!</h2><p>곧 대결을 시작해요.</p>`;
- if(n&&n.host&&n.ready)return`<h2>방을 만들었어요</h2>${n.wa?TWARN:''}<p>친구에게 이 번호를 알려 주세요. 친구가 들어오면 바로 시작해요.</p><p><b>번호를 보낸 다음에는 이 화면으로 돌아와 기다려 주세요.</b> 10분 동안 반응이 없으면 방이 닫혀요.</p><p class="big code">${n.code.slice(0,3)} ${n.code.slice(3)}</p><div class="line">${web?'<button id="ncopy">초대 주소 보내기</button>':''}<button id="ncancel">취소</button></div>`;
+ if(n?.hi)return`<h2>${rname()} 친구를 만났어요!</h2>${rmShow(n.host?[S.pack,S.unit]:n.pk)}<p>같은 문제를 함께 풀어요. 곧 대결을 시작해요.</p>`;
+ if(n&&n.host&&n.ready)return`<h2>방을 만들었어요</h2>${n.wa?TWARN:''}<p>친구에게 이 번호를 알려 주세요. 친구가 들어오면 바로 시작해요.</p><p><b>번호를 보낸 다음에는 이 화면으로 돌아와 기다려 주세요.</b> 10분 동안 반응이 없으면 방이 닫혀요.</p>${rmPick()}<p class="big code">${n.code.slice(0,3)} ${n.code.slice(3)}</p><div class="line">${web?'<button id="ncopy">초대 주소 보내기</button>':''}<button id="ncancel">취소</button></div>`;
  if(n)return`<h2>${n.host?'방을 만드는 중':'친구를 찾는 중'}</h2><p>${n.slow?'아직 이어지지 않았어요. <b>방장이 게임 화면으로 돌아오면</b> 저절로 이어져요. 방 번호 '+n.code.slice(0,3)+' '+n.code.slice(3)+'도 맞는지 확인해 보세요.':'잠깐만 기다려요.'}</p><button id="ncancel">취소</button>`;
- return`<h2>친구와 온라인 대결</h2>${netErr?`<p class="note bad">${netErr}</p>`:''}<div class="line"><span>내 별명은 <b>${nickOf(S.nick)}</b></span><button id="nnick">다시 뽑기</button></div><div class="list"><div class="it"><div><strong>방 만들기</strong><p>번호를 받아서 친구에게 알려 줘요.</p></div><button id="nmake">방 만들기</button></div><div class="it"><div><strong>방 들어가기</strong><p><input id="ncode" inputmode="${document.body.classList.contains('touch')?'none':'numeric'}" autocomplete="off" maxlength="7" aria-label="방 번호 6자리" placeholder="방 번호 6자리"></p></div><button id="njoin">들어가기</button></div></div><div class="pad tc">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x">지우기</button></div><p>문제는 각자 고른 단원에서 나와요. 지금 내 단원은 <b>${S.unit==12?'전 단원':U[S.unit].n}</b>(${pack().n})이에요. 맵은 방을 만든 사람이 고른 곳이에요.</p>`};
+ return`<h2>친구와 온라인 대결</h2>${netErr?`<p class="note bad">${netErr}</p>`:''}<div class="line"><span>내 별명은 <b>${nickOf(S.nick)}</b></span><button id="nnick">다시 뽑기</button></div>${rmPick()}<div class="list"><div class="it"><div><strong>방 만들기</strong><p>문제팩을 고르고 만들어요. 친구와 같은 문제를 풀어요.</p></div><button id="nmake">방 만들기</button></div><div class="it"><div><strong>방 들어가기</strong><p><input id="ncode" inputmode="${document.body.classList.contains('touch')?'none':'numeric'}" autocomplete="off" maxlength="7" aria-label="방 번호 6자리" placeholder="방 번호 6자리"></p></div><button id="njoin">들어가기</button></div></div><div class="pad tc">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x">지우기</button></div><p>맵은 방을 만든 사람이 고른 곳이에요.</p>`};
 const netClick=id=>{switch(id){
  case'gonet':show('net');break;case'nnick':newNick();save();show('net');break;case'nmake':wide();netOpen();break;case'ncancel':netClose();show('net');break;
  case'njoin':{netErr='';const c=$('#ncode').value.replace(/\D/g,'');if(c.length!=6){netErr='방 번호는 숫자 6자리예요.';show('net');$('#ncode').focus();break}wide();netOpen(c);break}
@@ -663,7 +673,7 @@ const tLost=(idle,bye)=>{const t=T;if(!t||t.dead)return;if(!M){tClose();if(!bye)
  t.dead=true;clearInterval(t.tick);M={...M};QK=null;mode='end';unlock();firing=zoom=false;clearFx();
  $('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big r">'+(idle?'방이 닫혔어요':'방장과 연결이 끊어졌어요')+'</header><section><p>'+(idle?TGONE:'방장이 나갔거나 인터넷이 끊겼어요.')+' 지금까지 모은 코인은 그대로예요.</p><div class="line"><button class="go" id="quit">메뉴로</button></div></section></div>'};
 const tDrop=s=>{const c=s.c;Object.assign(s,{k:'bot',c:null,tg:null,item:null,gun:'blaster',rdy:0,vy:0,...TBOT});if(s.dead>0)s.dead=TBACK;try{c?.close()}catch(e){}if(M)tFeed('친구가 나가서 컴퓨터가 대신해요');tLobby();tGo()};
-const tLobby=()=>{T.act=performance.now();T.warn=false;T.s.forEach(s=>s.c&&tSend(s,{t:'lob',my:s.i,n:T.n,s:T.s.map(x=>x.k=='bot'?[0,x.rv]:[1,x.nick,x.k=='me'?S.hair:x.hair])}));if(M&&mode!='end')tAvatars();else if(!M)show('team')};
+const tLobby=()=>{T.act=performance.now();T.warn=false;T.s.forEach(s=>s.c&&tSend(s,{t:'lob',my:s.i,n:T.n,q:[S.pack,S.unit],s:T.s.map(x=>x.k=='bot'?[0,x.rv]:[1,x.nick,x.k=='me'?S.hair:x.hair])}));if(M&&mode!='end')tAvatars();else if(!M)show('team')};
 const tSwap=s=>{const o=T.s.find(x=>x.team!=s.team&&x.k=='bot');if(!o||T.play)return false;for(const k of['k','nick','hair','gun','c','last','rv']){const v=s[k];s[k]=o[k];o[k]=v}if(T.my==s.i)T.my=o.i;tLobby();return true};
 const tFromGuest=(s,d)=>{s.last=performance.now();const cur=M&&d.ph===M.ph;switch(d.t){
  case'bye':return tDrop(s);case'mv':tAct();return void tSwap(s);case'act':return tAct();
@@ -675,7 +685,7 @@ const tFromGuest=(s,d)=>{s.last=performance.now();const cur=M&&d.ph===M.ph;switc
  case'loot':if(cur&&int(d.i,0,loot.length-1)&&loot[d.i].on){loot[d.i].next=d.g;takeLoot(loot[d.i]);tAll({t:'loot',ph:M.ph,i:d.i,g:d.g},s)}}};
 const tFromHost=d=>{T.last=performance.now();const cur=M&&d.ph===M.ph;switch(d.t){
  case'bye':return tLost(d.idle,true);case'idle':return tWarn(d.on===true);
- case'lob':if(Array.isArray(d.s)&&d.s.length==T.n*2&&int(d.my,0,T.n*2-1)){T.my=d.my;T.warn=false;d.s.forEach((a,i)=>{const s=T.s[i];if(!Array.isArray(a))return;s.k=i==T.my?'me':a[0]?'net':'bot';if(a[0]){s.nick=a[1];s.hair=own(HAIR,a[2])?a[2]:null}else s.rv=int(a[1],0,RV.length-1)?a[1]:0});if(M&&mode!='end')tAvatars();else if(!M)show('team')}return;
+ case'lob':if(Array.isArray(d.s)&&d.s.length==T.n*2&&int(d.my,0,T.n*2-1)){T.my=d.my;T.pk=d.q;T.warn=false;d.s.forEach((a,i)=>{const s=T.s[i];if(!Array.isArray(a))return;s.k=i==T.my?'me':a[0]?'net':'bot';if(a[0]){s.nick=a[1];s.hair=own(HAIR,a[2])?a[2]:null}else s.rv=int(a[1],0,RV.length-1)?a[1]:0});if(M&&mode!='end')tAvatars();else if(!M)show('team')}return;
  case'match':return tBegin(d.map,d.u);
  case'seg':if(M&&int(d.ph,1,9999)&&int(d.seg,1,99))tSeg(d);return;
  case'go':if(cur&&mode=='quiz')tCount();return;
@@ -711,12 +721,12 @@ const tPut=(s,full)=>{const h=tHome(s);Object.assign(s,h,{hp:100,dead:0,inv:full
 const tMatch=()=>{T.play=true;count1('play');const map=T.map||S.map;tAll({t:'match',map,u:S.unit});tBegin(map,S.unit);tNext()};
 const tBegin=(map,u)=>{T.map=T.map||S.map;T.play=true;S.map=map=='block'?'block':'river';M={team:1,a:0,b:0,bag:[],again:[],n:0,ok:0,coin:0,round:0,seg:0,ph:0,time:0};T.k=[0,0];for(const s of T.s)Object.assign(s,{ko:0,rdy:0,dead:0,item:null});
  buildArena(int(u,0,12)?u:0);actors();$('#menu').hidden=true;$('#ov').hidden=true;$('#ov').innerHTML='';mode='quiz';tAvatars()};
-const tNext=()=>{const d={t:'seg',ph:M.ph+1,seg:M.seg+1};if(M.seg%TFIELD==0){d.f=1;d.z=S.map=='river'?nextZone():-1;d.guns=Array.from({length:12},()=>mix(['shotgun','sniper','rocket','minigun'])[0])}tAll(d);tSeg(d)};
+const tNext=()=>{const d={t:'seg',ph:M.ph+1,seg:M.seg+1,q:qSpec()};if(M.seg%TFIELD==0){d.f=1;d.z=S.map=='river'?nextZone():-1;d.guns=Array.from({length:12},()=>mix(['shotgun','sniper','rocket','minigun'])[0])}tAll(d);tSeg(d)};
 const tSeg=async d=>{const m=M,t=T;M.ph=d.ph;M.seg=d.seg;const off=()=>M!==m||T!==t||M.ph!==d.ph;netCalm();
  if(d.seg>1){snd.tick();say(d.seg>TSEGS?'연장전!':'작전 타임!',1000);await wait(1100);if(off())return}
  if(d.f){M.round++;if(S.map=='river')setZone(int(d.z,0,ZONES.length-1)?d.z:0);resetLoot(Array.isArray(d.guns)?d.guns:null);M.gun=null;M.ammo=GUNS[S.gun].ammo*2}
  for(const s of T.s)if(d.f||s.dead>0||s.i==T.my&&me.dead>0)tPut(s,true);foe.visible=mine.visible=false;
- mode='quiz';M.item=null;const ok=await askQ(nextQ(),{head:d.f?`${T.n}:${T.n} 팀전 · ${placeName()||'경기장'}`:'작전 타임: 맞히면 아이템 획득',pick:true});if(off())return;
+ mode='quiz';M.item=null;const ok=await askQ(qFrom(d.q),{head:d.f?`${T.n}:${T.n} 팀전 · ${placeName()||'경기장'}`:'작전 타임: 맞히면 아이템 획득',pick:true});if(off())return;
  if(ok){await pickItem(d.seg==1);if(off())return}
  if(T.net){$('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big">준비 끝!</header><section><p>친구들이 아직 문제를 풀고 있어요. 잠깐만 기다려요.</p><div class="line"><button id="quit">그만하기</button></div></section></div>'}
  if(T.host){tMine().rdy=d.ph;tGo()}else tUpS({t:'rdy',ph:d.ph})};
@@ -769,8 +779,8 @@ const tStep=dt=>{if(mode=='fight'){me.inv-=dt;
 
 V.team=()=>{if(!S.nick)newNick();const t=T,web=/^http/.test(location.protocol),col=q=>`<ul class="${q==tMine().team?'ta':''}">${t.s.filter(s=>s.team==q).map(s=>`<li>${s.i==t.my?'<b>'+nickOf(s.nick)+' (나)</b>':s.k=='bot'?'<span>빈자리 · 컴퓨터</span>':tName(s)}</li>`).join('')}</ul>`;
  if(t&&t.host&&!t.ready)return`<h2>방을 만드는 중</h2><p>잠깐만 기다려요.</p><button id="tmout">취소</button>`;
- if(t)return`<h2>${t.n}:${t.n} 팀전 방 · ${t.code.slice(0,3)} ${t.code.slice(3)}</h2>${t.warn?TWARN:''}<p>${t.host?'친구에게 번호를 알려 주고 <b>이 화면으로 돌아와 주세요.</b> 다 모이면 시작을 눌러요. 빈자리는 컴퓨터가 채워요. 10분 동안 반응이 없으면 방이 닫혀요.':'방장이 시작을 누르면 바로 시작해요.'}</p><div class="tb2">${col(0)}${col(1)}</div><div class="line">${web?'<button id="tmcopy">초대 주소 보내기</button>':''}<button id="tmswap">팀 바꾸기</button><button id="tmout">나가기</button>${t.host?'<button class="go" id="tmgo">시작</button>':''}</div>`;
- return`<h2>팀전</h2>${netErr?`<p class="note bad">${netErr}</p>`:''}<p>쓰러져도 ${TBACK}초 뒤 다시 나와요. ${TSEGS}번 겨뤄서 KO가 많은 팀이 이겨요.</p><div class="line"><span class="seg">${[2,3,4,5].map(n=>`<button data-tn="${n}" class="${S.tn==n?'on':''}">${n}:${n}</button>`).join('')}</span><span>내 별명은 <b>${nickOf(S.nick)}</b></span><button id="tmnick">다시 뽑기</button></div><div class="list"><div class="it"><div><strong>컴퓨터와 팀전</strong><p>컴퓨터 친구와 한 팀이 돼요. 난이도: ${DIFF[S.diff].n}</p></div><button id="tmsolo">바로 시작</button></div><div class="it"><div><strong>친구와 팀전 방 만들기</strong><p>모자란 자리는 컴퓨터가 채워요.</p></div><button id="tmroom">방 만들기</button></div><div class="it"><div><strong>방 들어가기</strong><p><input id="ncode" inputmode="${document.body.classList.contains('touch')?'none':'numeric'}" autocomplete="off" maxlength="7" aria-label="방 번호 6자리" placeholder="방 번호 6자리"></p></div><button id="njoin">들어가기</button></div></div><div class="pad tc">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x">지우기</button></div><p>문제는 각자 고른 단원에서 나와요. 지금 내 단원은 <b>${S.unit==12?'전 단원':U[S.unit].n}</b>(${pack().n})이에요.</p>`};
+ if(t)return`<h2>${t.n}:${t.n} 팀전 방 · ${t.code.slice(0,3)} ${t.code.slice(3)}</h2>${t.warn?TWARN:''}<p>${t.host?'친구에게 번호를 알려 주고 <b>이 화면으로 돌아와 주세요.</b> 다 모이면 시작을 눌러요. 빈자리는 컴퓨터가 채워요. 10분 동안 반응이 없으면 방이 닫혀요.':'방장이 시작을 누르면 바로 시작해요.'}</p>${t.host?rmPick():rmShow(t.pk)}<div class="tb2">${col(0)}${col(1)}</div><div class="line">${web?'<button id="tmcopy">초대 주소 보내기</button>':''}<button id="tmswap">팀 바꾸기</button><button id="tmout">나가기</button>${t.host?'<button class="go" id="tmgo">시작</button>':''}</div>`;
+ return`<h2>팀전</h2>${netErr?`<p class="note bad">${netErr}</p>`:''}<p>쓰러져도 ${TBACK}초 뒤 다시 나와요. ${TSEGS}번 겨뤄서 KO가 많은 팀이 이겨요.</p><div class="line"><span class="seg">${[2,3,4,5].map(n=>`<button data-tn="${n}" class="${S.tn==n?'on':''}">${n}:${n}</button>`).join('')}</span><span>내 별명은 <b>${nickOf(S.nick)}</b></span><button id="tmnick">다시 뽑기</button></div>${rmPick()}<div class="list"><div class="it"><div><strong>컴퓨터와 팀전</strong><p>컴퓨터 친구와 한 팀이 돼요. 난이도: ${DIFF[S.diff].n}</p></div><button id="tmsolo">바로 시작</button></div><div class="it"><div><strong>친구와 팀전 방 만들기</strong><p>모자란 자리는 컴퓨터가 채워요.</p></div><button id="tmroom">방 만들기</button></div><div class="it"><div><strong>방 들어가기</strong><p><input id="ncode" inputmode="${document.body.classList.contains('touch')?'none':'numeric'}" autocomplete="off" maxlength="7" aria-label="방 번호 6자리" placeholder="방 번호 6자리"></p></div><button id="njoin">들어가기</button></div></div><div class="pad tc">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x">지우기</button></div>`};
 const tmClick=b=>{switch(b.id){case'goteam':netErr='';show('team');break;case'tmnick':newNick();save();show('team');break;
  case'tmsolo':wide();netErr='';tOpenSolo();tMatch();break;case'tmroom':wide();netErr='';tRoom();break;case'tmout':tClose();show('team');break;
  case'tmgo':case'tmagain':if(T?.host&&!T.play)tMatch();break;
@@ -843,7 +853,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.ctl){S.fire=d.ctl;touch.fire=false;save();markCtl()}else if(d.vib){S.vib=!!+d.vib;save();markCtl();buzz(70)}else if(d.sens){S.sens=+d.sens;save();markCtl()}
  else if(/^(goteam|tm[a-z]+)$/.test(b.id))tmClick(b);else if(d.tn){S.tn=+d.tn;save();show()}
  else if(d.v)show(d.v);
- else if(d.pack){usePack(d.pack);setUnit(S.unit);save();show()}else if(d.u){setUnit(+d.u);save();show()}else if(d.d){S.diff=+d.d;save();show()}else if(d.map){S.map=d.map;setUnit(S.unit);save();show()}
+ else if(d.pack){usePack(d.pack);setUnit(S.unit);save();rmSay()}else if(d.ru){setUnit((S.unit+ +d.ru+13)%13);save();rmSay()}else if(d.u){setUnit(+d.u);save();show()}else if(d.d){S.diff=+d.d;save();show()}else if(d.map){S.map=d.map;setUnit(S.unit);save();show()}
  else if(d.gun){const f=M.ammo/GUNS[gunNow()].ammo||0;if(S.guns.includes(d.gun)){S.gun=d.gun;M.gun=null}else M.gun=d.gun;M.ammo=Math.round(f*GUNS[gunNow()].ammo);save();document.querySelectorAll('[data-gun]').forEach(x=>x.classList.toggle('on',x==b))}
  else if(d.n){const e=$('#ncode');e.value=d.n=='x'?e.value.slice(0,-1):(e.value+d.n).replace(/\D/g,'').slice(0,6)}
  else if(d.a)QK?.ans(+d.a);
