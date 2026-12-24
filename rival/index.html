@@ -158,6 +158,10 @@ body.touch.auto #tF{display:none}
 .sb a{background:var(--soft);color:inherit;border-radius:8px;min-height:44px;display:grid;place-items:center;font-weight:700;text-decoration:none}.sb input{font:inherit;width:100%;border:2px solid var(--soft);border-radius:8px;padding:6px 10px;text-align:center;user-select:text;-webkit-user-select:text}
 @media(max-width:460px){#shr section{flex-direction:column;gap:10px}.qr{flex:none;width:140px}.sb{width:100%}}
 @media(max-height:400px){#shr header{font-size:19px;padding:6px 16px}#shr section{padding:8px 16px}.sb{gap:6px}.qr{flex-basis:150px}}
+#cnt{margin-left:12px;color:#fff;font-weight:700;white-space:nowrap}@media(max-width:560px){#cnt{display:block;margin:0}}@media(max-width:560px) and (orientation:portrait){#start{bottom:calc(56px + env(safe-area-inset-bottom))}#sheet{padding-bottom:92px}}.pad button[data-n=x]{font-size:15px;padding:0}
+#goteam{background:var(--yel)}.two{flex-wrap:wrap}@media(max-width:460px){.two{gap:6px}.two button{padding:4px 8px;font-size:15px;white-space:nowrap}}
+#feed{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#15181fc0;border-radius:6px;padding:3px 12px;font-size:15px;white-space:nowrap;opacity:0}#feed:empty{display:none}
+.tb2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tb2 ul{list-style:none;margin:0;padding:8px 12px;border-radius:10px;background:#fde3e0;text-align:left}.tb2 .ta{background:#dcebfe}.tb2 li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -167,7 +171,7 @@ body.touch.auto #tF{display:none}
   <div id="vs"></div>
   <main id="sheet"></main>
   <p id="turn">휴대폰을 옆으로 돌리면 더 넓게 보여요</p>
-  <footer id="made">제작 <b>BYTAION</b> · © 2026 BYTAION. All rights reserved.</footer>
+  <footer id="made">제작 <b>BYTAION</b> · © 2026 BYTAION. All rights reserved.<span id="cnt" hidden></span></footer>
 </div>
 <div id="hud" hidden>
   <div id="scope"></div><div id="hurt"></div>
@@ -175,7 +179,7 @@ body.touch.auto #tF{display:none}
   <div id="score" class="big"></div>
   <div class="team b"><span id="rn"></span><div class="bar"><i id="hpB"></i></div></div>
   <div id="cross"></div><div id="hitm" class="big"></div><div id="say" class="big" role="status"></div>
-  <div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="itm" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
+  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="itm" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
   <div id="lz" class="tc"><div id="stick"><i></i></div></div>
   <button class="tb tc" id="tF" aria-label="발사"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="27"/><path d="M50 6v26M50 68v26M6 50h26M68 50h26"/></svg></button>
   <button class="tb tc" id="tJ" aria-label="점프"><svg viewBox="0 0 100 100"><path d="M50 88V16M20 46l30-32 30 32"/></svg></button>
