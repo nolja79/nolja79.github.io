@@ -531,34 +531,35 @@ const netSend=d=>{const c=N?.c;if(c?.open)try{c.send(d)}catch(e){}};
 const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.body.append(s)});
 const netFail=t=>{netClose();netErr=t;show('net')};
 const NOSV='온라인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.';
+let viaR=false;
 const netOpen=async code=>{
  netClose();netErr='';const n=N={host:!code,code:code||String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),peer:{},last:0};show('net');
- n.to=setTimeout(()=>{if(N===n&&!n.ready&&!n.hi)netFail(n.host||!n.up?NOSV:'친구와 이어지지 않아요. 두 사람 모두 와이파이를 바꾸거나 다시 해 보세요.')},25000);
- try{await loadPeer()}catch(e){if(N===n)netFail('peerjs.min.js 파일이 없어서 온라인 대결을 할 수 없어요.');return}
- if(N!==n)return;let p;try{p=n.p=new Peer(n.host?NID+n.code:undefined,{debug:0})}catch(e){return netFail(NOSV)}
- p.on('open',()=>{if(N!==n)return;n.up=true;if(n.host){n.ready=true;if(!n.hi)show('net')}else if(!n.c)netJoin(n,p.connect(NID+n.code,{reliable:true,serialization:'json'}))});
- p.on('connection',c=>{if(N!==n||!n.host||n.c){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),800)});return}
-  netJoin(n,c);setTimeout(()=>{if(N===n&&n.c===c&&!n.hi){n.c=null;c.close()}},20000)});
+ n.to=setTimeout(()=>{if(N===n&&!n.ready&&!n.hi)netFail(n.host||!n.up?NOSV:'방을 찾지 못했어요. 번호가 맞는지, 방장이 게임 화면을 켜 두었는지 확인하고 다시 해 보세요.')},n.host?25000:120000);
+ const ready=()=>{if(N!==n)return;n.up=true;if(n.host&&!n.ready){n.ready=true;clearTimeout(n.to);if(!n.hi)show('net')}};
+ if(n.host)n.r=rHost(n.code,c=>netIn(n,c),ready);
+ else{setTimeout(()=>{if(N===n&&!n.hi){n.slow=true;show('net')}},7000);n.r=rFind(n.code,c=>{if(N!==n)return;n.up=true;if(n.miss)n.tryP();setTimeout(()=>{if(N===n&&!n.c)netTake(n,c)},viaR||!window.RTCPeerConnection?0:4000)})}
+ try{await loadPeer()}catch(e){return}
+ if(N!==n)return;let p;try{p=n.p=new Peer(n.host?NID+n.code:undefined,PEER)}catch(e){return}
+ n.tryP=()=>{if(N!==n||n.c||p.destroyed||p.disconnected)return;n.miss=false;const c=p.connect(NID+n.code,{reliable:true,serialization:'json'});c?.on('open',()=>N===n&&!n.c?netTake(n,c):c.close())};
+ p.on('open',()=>{ready();if(!n.host)n.tryP()});
+ p.on('connection',c=>{if(N===n&&n.host)netIn(n,c);else c.close()});
  p.on('disconnected',()=>setTimeout(()=>{if(N===n&&!n.hi&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},2000));
- p.on('error',e=>{if(N!==n||n.hi)return;
-  if(e.type=='unavailable-id')return n.ready?0:netOpen();
-  if(e.type=='peer-unavailable')return netFail('그 번호의 방이 없어요. 번호를 다시 확인해 보세요.');
-  if(e.type=='browser-incompatible')return netFail('이 브라우저에서는 온라인 대결을 할 수 없어요. 크롬이나 사파리로 열어 보세요.');
-  if(!n.ready)netFail(NOSV)})};
-const netJoin=(n,c)=>{n.c=c;
- c.on('open',()=>{if(N===n&&n.c===c)netSend({t:'hi',v:NV,nick:S.nick,shirt:S.shirt,hair:S.hair,gun:S.gun})});
- c.on('data',d=>{if(N===n&&n.c===c&&!n.dead&&d&&typeof d=='object')netMsg(d)});
+ p.on('error',e=>{if(N!==n||n.hi)return;if(e.type=='unavailable-id'&&!n.ready)return netOpen();if(e.type=='peer-unavailable'){n.miss=true;setTimeout(()=>{if(n.miss)n.tryP()},4000)}})};
+const netTake=(n,c)=>{n.c=c;viaR=!!c.relay;c.on('data',d=>{if(N===n&&n.c===c&&!n.dead&&d&&typeof d=='object')netMsg(d)});c.on('close',()=>{if(N===n&&n.c===c)netLost()});netHi();if(!c.relay){n.r.close();n.r=null}};
+const netHi=()=>netSend({t:'hi',v:NV,nick:S.nick,shirt:S.shirt,hair:S.hair,gun:S.gun});
+const netIn=(n,c)=>{const no=d=>{try{c.send(d)}catch(e){}setTimeout(()=>c.close(),800)};
+ c.on('data',d=>{if(N!==n||!d||typeof d!='object')return;if(n.c===c){if(!n.dead)netMsg(d);return}if(d.t!='hi')return;if(d.v!==NV)return no({t:'hi',v:NV});if(n.c)return no({t:'full'});n.c=c;netHi();netMsg(d)});
  c.on('close',()=>{if(N===n&&n.c===c)netLost()})};
-const netClose=()=>{const n=N;if(!n)return;netSend({t:'bye'});N=null;clearTimeout(n.to);clearInterval(n.tick);setTimeout(()=>{try{n.p?.destroy()}catch(e){}},400);if(n.map){S.map=n.map;setUnit(S.unit)}};
-const netLost=()=>{const n=N;if(!n||n.dead)return;
- if(!M){if(!n.host)return netFail('방에 들어가지 못했어요. 다시 해 보세요.');n.c=null;n.hi=false;clearInterval(n.tick);return show('net')}
+const netClose=()=>{const n=N;if(!n)return;netSend({t:'bye'});N=null;clearTimeout(n.to);clearInterval(n.tick);setTimeout(()=>{try{n.p?.destroy()}catch(e){}n.r?.close()},400);if(n.map){S.map=n.map;setUnit(S.unit)}};
+const netLost=(bye,idle)=>{const n=N;if(!n||n.dead)return;
+ if(!M){if(!n.host)return bye?netFail(idle?TGONE:'방장이 방을 닫았어요.'):netOpen(n.code);n.act=0;n.c=null;n.hi=false;clearInterval(n.tick);return show('net')}
  n.dead=true;clearInterval(n.tick);M={...M};QK=null;mode='end';unlock();firing=zoom=false;clearFx();
- $('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big r">친구와 연결이 끊어졌어요</header><section><p>친구가 나갔거나 인터넷이 끊겼어요. 지금까지 모은 코인은 그대로예요.</p><div class="line"><button class="go" id="quit">메뉴로</button></div></section></div>'};
+ $('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big r">친구와 연결이 끊어졌어요</header><section><p>'+(idle?TGONE:'친구가 나갔거나 인터넷이 끊겼어요.')+' 지금까지 모은 코인은 그대로예요.</p><div class="line"><button class="go" id="quit">메뉴로</button></div></section></div>'};
 const netMsg=d=>{const n=N,now=performance.now();n.last=now;const cur=M&&d.ph===M.ph;
  switch(d.t){
   case'full':return netFail(d.b?'이미 대결을 시작한 방이에요. 끝나면 다시 들어와 보세요.':'방이 꽉 찼어요.');
   case'team':if(!n.host&&!n.hi)d.v===NV?tEnter(d):netFail('게임 버전이 서로 달라요. 모두 새로고침해 주세요.');return;
-  case'bye':return netLost();
+  case'bye':return netLost(true,d.idle);case'act':return nAct();
   case'hi':if(n.hi)return;if(d.v!==NV)return netFail('게임 버전이 서로 달라요. 두 사람 모두 새로고침해 주세요.');
    n.peer={nick:d.nick,shirt:own(SHIRT,d.shirt)?d.shirt:'blue',hair:own(HAIR,d.hair)?d.hair:null,gun:own(GUNS,d.gun)?d.gun:'blaster'};n.hi=true;clearTimeout(n.to);n.tk=now;n.tick=setInterval(netTick,50);snd.win();show('net');
    if(n.host)setTimeout(()=>{if(N===n&&n.hi&&!M)netMatch()},1800);return;
@@ -572,7 +573,7 @@ const netMsg=d=>{const n=N,now=performance.now();n.last=now;const cur=M&&d.ph===
   case'loot':{const l=cur&&int(d.i,0,loot.length-1)&&loot[d.i];if(l&&l.on){l.next=d.g;takeLoot(l)}return}
   case'rdy':if(cur){n.theirs=d.ph;netGo()}return;
   case'dead':if(n.host&&cur&&(mode=='fight'||mode=='count'))netOver(true);return;
-  case'again':n.ag2=true;netAgain();return}
+  case'again':n.ag2=true;if(n.host)nAct();netAgain();return}
  if(n.host)return;
  switch(d.t){
   case'round':if(int(d.r,1,99)&&int(d.ph,1,9999)){netField(d);netQuiz(true)}return;
@@ -615,8 +616,8 @@ const stepPeer=dt=>{const t=N.tg;if(t){const x=bot.x,z=bot.z,k=Math.hypot(t[0]-x
 const netLink=()=>location.href.split(/[?#]/)[0]+'?r='+N.code;
 V.net=()=>{if(!S.nick)newNick();const n=N,web=/^http/.test(location.protocol);
  if(n?.hi)return`<h2>${rname()} 친구를 만났어요!</h2><p>곧 대결을 시작해요.</p>`;
- if(n&&n.host&&n.ready)return`<h2>방을 만들었어요</h2><p>친구에게 이 번호를 알려 주세요. 친구가 들어오면 바로 시작해요.</p><p class="big code">${n.code.slice(0,3)} ${n.code.slice(3)}</p><div class="line">${web?'<button id="ncopy">초대 주소 보내기</button>':''}<button id="ncancel">취소</button></div>`;
- if(n)return`<h2>${n.host?'방을 만드는 중':'친구를 찾는 중'}</h2><p>잠깐만 기다려요.</p><button id="ncancel">취소</button>`;
+ if(n&&n.host&&n.ready)return`<h2>방을 만들었어요</h2>${n.wa?TWARN:''}<p>친구에게 이 번호를 알려 주세요. 친구가 들어오면 바로 시작해요.</p><p><b>번호를 보낸 다음에는 이 화면으로 돌아와 기다려 주세요.</b> 10분 동안 반응이 없으면 방이 닫혀요.</p><p class="big code">${n.code.slice(0,3)} ${n.code.slice(3)}</p><div class="line">${web?'<button id="ncopy">초대 주소 보내기</button>':''}<button id="ncancel">취소</button></div>`;
+ if(n)return`<h2>${n.host?'방을 만드는 중':'친구를 찾는 중'}</h2><p>${n.slow?'아직 이어지지 않았어요. <b>방장이 게임 화면으로 돌아오면</b> 저절로 이어져요. 방 번호 '+n.code.slice(0,3)+' '+n.code.slice(3)+'도 맞는지 확인해 보세요.':'잠깐만 기다려요.'}</p><button id="ncancel">취소</button>`;
  return`<h2>친구와 온라인 대결</h2>${netErr?`<p class="note bad">${netErr}</p>`:''}<div class="line"><span>내 별명은 <b>${nickOf(S.nick)}</b></span><button id="nnick">다시 뽑기</button></div><div class="list"><div class="it"><div><strong>방 만들기</strong><p>번호를 받아서 친구에게 알려 줘요.</p></div><button id="nmake">방 만들기</button></div><div class="it"><div><strong>방 들어가기</strong><p><input id="ncode" inputmode="${document.body.classList.contains('touch')?'none':'numeric'}" autocomplete="off" maxlength="7" aria-label="방 번호 6자리" placeholder="방 번호 6자리"></p></div><button id="njoin">들어가기</button></div></div><div class="pad tc">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x">지우기</button></div><p>문제는 각자 고른 단원에서 나와요. 지금 내 단원은 <b>${S.unit==12?'전 단원':U[S.unit].n}</b>(${pack().n})이에요. 맵은 방을 만든 사람이 고른 곳이에요.</p>`};
 const netClick=id=>{switch(id){
  case'gonet':show('net');break;case'nnick':newNick();save();show('net');break;case'nmake':wide();netOpen();break;case'ncancel':netClose();show('net');break;
@@ -628,6 +629,7 @@ addEventListener('pagehide',()=>netSend({t:'bye'}));
 const invited=()=>{const c=/^#r(\d{6})$/.exec(location.hash);if(c&&mode=='menu'&&!N){show('net');$('#ncode').value=c[1];history.replaceState(null,'',location.href.split('#')[0])}};addEventListener('hashchange',invited);
 
 const TSEGS=6,TFIELD=2,TBACK=3,TIDLE=600;
+const TWARN='<p class="note bad">반응이 없어서 1분 뒤 방이 닫혀요. 계속하려면 화면을 아무 데나 눌러 주세요.</p>';
 const TGONE='10분 동안 아무 반응이 없어서 방을 닫았어요.';
 const TBOT={think:0,fire:1.2,s:1,f:1,ammo:BOT_AMMO,dry:0,det:0,side:1,stuck:0,rt:0,to:null};
 const tSlots=n=>Array.from({length:n*2},(_,i)=>({i,team:i<n?0:1,k:'bot',rv:(S.unit+i)%RV.length,nick:null,gun:'blaster',ko:0,x:0,y:0,z:0,vy:0,rot:0,run:0,hp:100,dead:0,inv:0}));
@@ -637,27 +639,27 @@ const tSend=(s,d)=>{try{if(s.c?.open)s.c.send(d)}catch(e){}},tAll=(d,but)=>{if(T
 const tShare=d=>T.host?tAll(d):tUpS(d);
 const tOpenSolo=()=>{tClose();T={net:false,host:true,my:0,n:S.tn,s:tSlots(S.tn),k:[0,0]};Object.assign(tMine(),{k:'me',nick:S.nick})};
 const tRoom=async()=>{tOpenSolo();const t=T;t.net=true;t.code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);show('team');
- const bad=e=>{if(T===t&&!t.ready){tClose();netErr=e;show('team')}};setTimeout(()=>bad(NOSV),25000);
- try{await loadPeer()}catch(e){return bad('peerjs.min.js 파일이 없어서 온라인 대결을 할 수 없어요.')}if(T!==t)return;
- let p;try{p=t.p=new Peer(NID+t.code,{debug:0})}catch(e){return bad(NOSV)}
- p.on('open',()=>{if(T!==t)return;t.ready=true;if(!M)show('team')});
- p.on('error',e=>{if(T===t&&!t.ready)e.type=='unavailable-id'?tRoom():bad(NOSV)});
+ const bad=e=>{if(T===t&&!t.ready){tClose();netErr=e;show('team')}};setTimeout(()=>bad(NOSV),25000);const ready=()=>{if(T!==t||t.ready)return;t.ready=true;if(!M)show('team')};t.act=t.tk=performance.now();t.tick=setInterval(tTick,50);
+ t.r=rHost(t.code,c=>tJoin(t,c),ready);try{await loadPeer()}catch(e){return}if(T!==t)return;
+ let p;try{p=t.p=new Peer(NID+t.code,PEER)}catch(e){return}
+ p.on('open',ready);
+ p.on('error',e=>{if(T===t&&!t.ready&&e.type=='unavailable-id')tRoom()});
  p.on('disconnected',()=>setTimeout(()=>{if(T===t&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},2000));
- p.on('connection',c=>{let s=null;const no=d=>{try{c.send(d)}catch(e){}setTimeout(()=>c.close(),800)};
+ p.on('connection',c=>tJoin(t,c))};
+const tJoin=(t,c)=>{let s=null;const no=d=>{try{c.send(d)}catch(e){}setTimeout(()=>c.close(),800)};
   c.on('data',d=>{if(T!==t||!d||typeof d!='object')return;if(s){const x=t.s.find(q=>q.c===c);if(x)tFromGuest(x,d);return}if(d.t!='hi')return;
    if(d.v!==NV)return no({t:'hi',v:NV});if(t.play)return no({t:'full',b:1});
    const free=t.s.filter(x=>x.k=='bot'),cnt=q=>t.s.filter(x=>x.team==q&&x.k!='bot').length;if(!free.length)return no({t:'full'});
    free.sort((a,b)=>cnt(a.team)-cnt(b.team)||a.i-b.i);s=free[0];Object.assign(s,{k:'net',nick:d.nick,hair:own(HAIR,d.hair)?d.hair:null,gun:own(GUNS,d.gun)?d.gun:'blaster',c,last:performance.now()});tSend(s,{t:'team',v:NV,n:t.n});snd.win();tLobby()});
-  c.on('close',()=>{const x=T===t&&t.s.find(q=>q.c===c);if(x)tDrop(x)})});
- t.act=t.tk=performance.now();t.tick=setInterval(tTick,50)};
+  c.on('close',()=>{const x=T===t&&t.s.find(q=>q.c===c);if(x)tDrop(x)})};
 const tWarn=on=>{if(T.warn==on)return;T.warn=on;if(T.host)tAll({t:'idle',on});if(!M)show('team')};
 const tAct=()=>{const t=T,now=performance.now();if(!t?.net)return;if(t.host){t.act=now;if(t.warn)tWarn(false)}else if(!(t.act>now-(t.warn?1000:20000))){t.act=now;tUpS({t:'act'})}};
 const tIdle=now=>{const t=T;if(t.play){t.act=now;return false}const q=(now-t.act)/1000;if(q>TIDLE){tAll({t:'bye',idle:1});if(M)leave();else tClose();netErr=TGONE;show('team');return true}if(q>TIDLE-60&&!t.warn)tWarn(true);return false};
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>tAct(),true);
-const tEnter=d=>{const n=N,c=n.c;clearTimeout(n.to);N=null;const k=int(d.n,2,5)?d.n:2;T={net:true,host:false,p:n.p,c,my:0,n:k,code:n.code,s:tSlots(k),k:[0,0],last:performance.now(),tk:performance.now()};const t=T;Object.assign(tMine(),{k:'me',nick:S.nick});
+const tEnter=d=>{const n=N,c=n.c;clearTimeout(n.to);N=null;const k=int(d.n,2,5)?d.n:2;T={net:true,host:false,p:n.p,r:n.r,c,my:0,n:k,code:n.code,s:tSlots(k),k:[0,0],last:performance.now(),tk:performance.now()};const t=T;Object.assign(tMine(),{k:'me',nick:S.nick});
  c.on('data',d=>{if(T===t&&!t.dead&&d&&typeof d=='object')tFromHost(d)});c.on('close',()=>{if(T===t)tLost()});t.tick=setInterval(tTick,50);snd.win();show('team')};
-const tClose=()=>{const t=T;if(!t)return;tShare({t:'bye'});T=null;clearInterval(t.tick);t.s.forEach(s=>s.av&&scene.remove(s.av));if(t.p)setTimeout(()=>{try{t.p.destroy()}catch(e){}},400);if(t.map){S.map=t.map;setUnit(S.unit)}};
-const tLost=idle=>{const t=T;if(!t||t.dead)return;if(!M){tClose();netErr=idle?TGONE:'방장이 방을 닫았어요.';return show('team')}
+const tClose=()=>{const t=T;if(!t)return;tShare({t:'bye'});T=null;clearInterval(t.tick);t.s.forEach(s=>s.av&&scene.remove(s.av));if(t.p||t.r)setTimeout(()=>{try{t.p?.destroy()}catch(e){}t.r?.close()},400);if(t.map){S.map=t.map;setUnit(S.unit)}};
+const tLost=(idle,bye)=>{const t=T;if(!t||t.dead)return;if(!M){tClose();if(!bye)return void netOpen(t.code);netErr=idle?TGONE:'방장이 방을 닫았어요.';return show('team')}
  t.dead=true;clearInterval(t.tick);M={...M};QK=null;mode='end';unlock();firing=zoom=false;clearFx();
  $('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big r">'+(idle?'방이 닫혔어요':'방장과 연결이 끊어졌어요')+'</header><section><p>'+(idle?TGONE:'방장이 나갔거나 인터넷이 끊겼어요.')+' 지금까지 모은 코인은 그대로예요.</p><div class="line"><button class="go" id="quit">메뉴로</button></div></section></div>'};
 const tDrop=s=>{const c=s.c;Object.assign(s,{k:'bot',c:null,tg:null,item:null,gun:'blaster',rdy:0,vy:0,...TBOT});if(s.dead>0)s.dead=TBACK;try{c?.close()}catch(e){}if(M)tFeed('친구가 나가서 컴퓨터가 대신해요');tLobby();tGo()};
@@ -672,7 +674,7 @@ const tFromGuest=(s,d)=>{s.last=performance.now();const cur=M&&d.ph===M.ph;switc
  case'ko':if(cur&&mode=='fight'&&!(performance.now()-s.koT<1500)){s.koT=performance.now();s.dead=TBACK;tKo(s.i,int(d.by,0,T.s.length-1)?d.by:-1)}return;
  case'loot':if(cur&&int(d.i,0,loot.length-1)&&loot[d.i].on){loot[d.i].next=d.g;takeLoot(loot[d.i]);tAll({t:'loot',ph:M.ph,i:d.i,g:d.g},s)}}};
 const tFromHost=d=>{T.last=performance.now();const cur=M&&d.ph===M.ph;switch(d.t){
- case'bye':return tLost(d.idle);case'idle':return tWarn(d.on===true);
+ case'bye':return tLost(d.idle,true);case'idle':return tWarn(d.on===true);
  case'lob':if(Array.isArray(d.s)&&d.s.length==T.n*2&&int(d.my,0,T.n*2-1)){T.my=d.my;T.warn=false;d.s.forEach((a,i)=>{const s=T.s[i];if(!Array.isArray(a))return;s.k=i==T.my?'me':a[0]?'net':'bot';if(a[0]){s.nick=a[1];s.hair=own(HAIR,a[2])?a[2]:null}else s.rv=int(a[1],0,RV.length-1)?a[1]:0});if(M&&mode!='end')tAvatars();else if(!M)show('team')}return;
  case'match':return tBegin(d.map,d.u);
  case'seg':if(M&&int(d.ph,1,9999)&&int(d.seg,1,99))tSeg(d);return;
@@ -686,12 +688,12 @@ const tFromHost=d=>{T.last=performance.now();const cur=M&&d.ph===M.ph;switch(d.t
 const tPack=s=>[r2(s.x),r2(s.y),r2(s.z),r2(s.rot),Math.max(0,r2(s.hp)),s.dead>0?1:0,s.item||0,s.gun];
 const tPos=(s,a)=>{if(!Array.isArray(a)||a.length!=8)return;s.tg=[num(a[0],HALF),clamp(num(a[1],60),-5,60),num(a[2],HALF),num(a[3],1e4)];if(Number.isFinite(a[4]))s.hp=clamp(a[4],0,150);const was=s.dead>0;s.dead=a[5]?1:0;if(was&&!a[5]){[s.x,s.y,s.z]=s.tg}s.item=own(ITEMS,a[6])?a[6]:null;if(a[7]!==s.gun&&own(GUNS,a[7])){s.gun=a[7];if(s.av)tAvatar(s)}};
 const tick2=now=>{if(mode=='fight'&&now>=M.end)tUp()};
-const tTick=()=>{const t=T,now=performance.now();if(!t)return;const slept=now-t.tk>3000;t.tk=now;const live=M&&(mode=='fight'||mode=='count'),ping=!(t.ping>now);if(ping)t.ping=now+1000;
+const tTick=()=>{const t=T,now=performance.now();if(!t)return;const slept=now-t.tk>3000;t.tk=now;const far=M&&mode!='end'?15000:90000,live=M&&(mode=='fight'||mode=='count'),ping=!(t.ping>now);if(ping)t.ping=now+1000;
  if(t.host&&t.net&&tIdle(now))return;
- if(t.host){for(const s of t.s)if(s.c){if(slept)s.last=now;if(now-s.last>15000)tDrop(s)}
+ if(t.host){for(const s of t.s)if(s.c){if(slept)s.last=now;if(now-s.last>far)tDrop(s)}
   if(live){tSync();if(t.n>3&&(t.odd=!t.odd))return tick2(now);const d={t:'w',ph:M.ph,s:t.s.map(tPack)};for(const s of t.s)if(s.c&&!(s.c.dataChannel?.bufferedAmount>2e4))tSend(s,d)}else if(ping)tAll({t:'k'});
   tick2(now)}
- else{if(slept)t.last=now;if(now-t.last>15000)return tLost();if(live){tSync();if(!(t.c.dataChannel?.bufferedAmount>2e4))tUpS({t:'p',ph:M.ph,s:tPack(tMine())})}else if(ping)tUpS({t:'k'})}};
+ else{if(slept)t.last=now;if(now-t.last>far)return tLost();if(live){tSync();if(!(t.c.dataChannel?.bufferedAmount>2e4))tUpS({t:'p',ph:M.ph,s:tPack(tMine())})}else if(ping)tUpS({t:'k'})}};
 const tSync=()=>{const s=tMine();Object.assign(s,{x:me.x,y:me.y,z:me.z,rot:me.yaw+Math.PI,hp:me.hp,vx:me.vx,vz:me.vz,dead:me.dead,inv:me.inv,item:M.item,gun:gunNow()})};
 
 const tTag=(t,c,front)=>{const cv=document.createElement('canvas');cv.width=320;cv.height=64;const g=cv.getContext('2d');g.font='700 34px "Noto Sans KR","Malgun Gothic",sans-serif';const w=Math.min(312,g.measureText(t).width+28);g.fillStyle=c;g.fillRect(160-w/2,6,w,52);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,160,33,290);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,fog:false,depthTest:!front,depthWrite:false}));m.scale.set(2.2,.44,1);m.position.y=2.55;return m};
@@ -767,7 +769,7 @@ const tStep=dt=>{if(mode=='fight'){me.inv-=dt;
 
 V.team=()=>{if(!S.nick)newNick();const t=T,web=/^http/.test(location.protocol),col=q=>`<ul class="${q==tMine().team?'ta':''}">${t.s.filter(s=>s.team==q).map(s=>`<li>${s.i==t.my?'<b>'+nickOf(s.nick)+' (나)</b>':s.k=='bot'?'<span>빈자리 · 컴퓨터</span>':tName(s)}</li>`).join('')}</ul>`;
  if(t&&t.host&&!t.ready)return`<h2>방을 만드는 중</h2><p>잠깐만 기다려요.</p><button id="tmout">취소</button>`;
- if(t)return`<h2>${t.n}:${t.n} 팀전 방 · ${t.code.slice(0,3)} ${t.code.slice(3)}</h2>${t.warn?'<p class="note bad">반응이 없어서 1분 뒤 방이 닫혀요. 계속하려면 화면을 아무 데나 눌러 주세요.</p>':''}<p>${t.host?'친구에게 번호를 알려 주세요. 다 모이면 시작을 눌러요. 빈자리는 컴퓨터가 채워요. 10분 동안 반응이 없으면 방이 닫혀요.':'방장이 시작을 누르면 바로 시작해요.'}</p><div class="tb2">${col(0)}${col(1)}</div><div class="line">${web?'<button id="tmcopy">초대 주소 보내기</button>':''}<button id="tmswap">팀 바꾸기</button><button id="tmout">나가기</button>${t.host?'<button class="go" id="tmgo">시작</button>':''}</div>`;
+ if(t)return`<h2>${t.n}:${t.n} 팀전 방 · ${t.code.slice(0,3)} ${t.code.slice(3)}</h2>${t.warn?TWARN:''}<p>${t.host?'친구에게 번호를 알려 주고 <b>이 화면으로 돌아와 주세요.</b> 다 모이면 시작을 눌러요. 빈자리는 컴퓨터가 채워요. 10분 동안 반응이 없으면 방이 닫혀요.':'방장이 시작을 누르면 바로 시작해요.'}</p><div class="tb2">${col(0)}${col(1)}</div><div class="line">${web?'<button id="tmcopy">초대 주소 보내기</button>':''}<button id="tmswap">팀 바꾸기</button><button id="tmout">나가기</button>${t.host?'<button class="go" id="tmgo">시작</button>':''}</div>`;
  return`<h2>팀전</h2>${netErr?`<p class="note bad">${netErr}</p>`:''}<p>쓰러져도 ${TBACK}초 뒤 다시 나와요. ${TSEGS}번 겨뤄서 KO가 많은 팀이 이겨요.</p><div class="line"><span class="seg">${[2,3,4,5].map(n=>`<button data-tn="${n}" class="${S.tn==n?'on':''}">${n}:${n}</button>`).join('')}</span><span>내 별명은 <b>${nickOf(S.nick)}</b></span><button id="tmnick">다시 뽑기</button></div><div class="list"><div class="it"><div><strong>컴퓨터와 팀전</strong><p>컴퓨터 친구와 한 팀이 돼요. 난이도: ${DIFF[S.diff].n}</p></div><button id="tmsolo">바로 시작</button></div><div class="it"><div><strong>친구와 팀전 방 만들기</strong><p>모자란 자리는 컴퓨터가 채워요.</p></div><button id="tmroom">방 만들기</button></div><div class="it"><div><strong>방 들어가기</strong><p><input id="ncode" inputmode="${document.body.classList.contains('touch')?'none':'numeric'}" autocomplete="off" maxlength="7" aria-label="방 번호 6자리" placeholder="방 번호 6자리"></p></div><button id="njoin">들어가기</button></div></div><div class="pad tc">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x">지우기</button></div><p>문제는 각자 고른 단원에서 나와요. 지금 내 단원은 <b>${S.unit==12?'전 단원':U[S.unit].n}</b>(${pack().n})이에요.</p>`};
 const tmClick=b=>{switch(b.id){case'goteam':netErr='';show('team');break;case'tmnick':newNick();save();show('team');break;
  case'tmsolo':wide();netErr='';tOpenSolo();tMatch();break;case'tmroom':wide();netErr='';tRoom();break;case'tmout':tClose();show('team');break;
@@ -786,6 +788,45 @@ const visit=async()=>{if(!onSite())return;let c={};try{c=JSON.parse(localStorage
   if(t!==null&&y!==null&&o!==null){const e=$('#cnt');e.hidden=false;e.textContent=`지금 ${Math.max(o,p||0,1)}명 · 오늘 ${y}명 · 전체 ${t}명`}}
  setTimeout(visit,BK-Date.now()%BK+3000+Math.random()*25000)};
 
+const RB=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],RT='bytaion-rival/';
+const PEER={debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]}};
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(v=>v.toString(36).padStart(2,'0')).join('');
+const mq=(url,topic,got,up)=>{const E=new TextEncoder(),D=new TextDecoder(),id='r'+rid(),str=s=>{const b=E.encode(s);return[b.length>>8,b.length&255,...b]};let ws=null,dead=false,ok=false,rx=0,buf=new Uint8Array(0),again=0;
+ const pkt=(h,b)=>{const l=[];let n=b.length;do{let v=n%128;n=n>>7;if(n)v|=128;l.push(v)}while(n);try{if(ws?.readyState==1)ws.send(new Uint8Array([h,...l,...b]))}catch(e){}};
+ const open=()=>{if(dead)return;ok=false;buf=new Uint8Array(0);rx=Date.now();let w;try{w=ws=new WebSocket(url,'mqtt')}catch(e){return}w.binaryType='arraybuffer';
+  w.onopen=()=>pkt(16,[...str('MQTT'),4,2,0,60,...str(id)]);
+  w.onmessage=e=>{if(w!==ws)return;rx=Date.now();const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+   for(;;){let n=0,i=1,m=1,v;do{if(i>=buf.length||i>4)return;v=buf[i++];n+=(v&127)*m;m*=128}while(v&128);if(buf.length<i+n)return;const k=buf[0]>>4,p=buf.slice(i,i+n);buf=buf.slice(i+n);
+    if(k==2){if(p[1])return w.close();pkt(130,[0,1,...str(topic),0])}else if(k==9){ok=true;up?.()}
+    else if(k==3&&n<60000){const l=p[0]<<8|p[1];let d;try{d=JSON.parse(D.decode(p.slice(2+l)))}catch(e){continue}if(d&&typeof d=='object')got(d)}}};
+  w.onclose=()=>{if(w!==ws||dead)return;ok=false;clearTimeout(again);again=setTimeout(open,2000)}};
+ const redo=()=>{const w=ws;ws=null;try{w?.close()}catch(e){}clearTimeout(again);open()};
+ const beat=setInterval(()=>{const q=Date.now()-rx;if(q>45000)redo();else if(q>15000)pkt(192,[])},5000);open();
+ return{pub(t,d){if(!ok)return false;pkt(48,[...str(t),...E.encode(JSON.stringify(d))]);return true},redo,close(){dead=true;clearInterval(beat);clearTimeout(again);try{ws?.close()}catch(e){}}}};
+const rConn=put=>{const h={open:[],data:[],close:[]};let q=[],base=1,sent=0,at=0,last=0,pos=null,exp=1,due=false;
+ const flush=()=>{const n=performance.now(),old=q.length&&sent>=base&&n-at>800;if(old)sent=base-1;const from=Math.max(base,sent+1),m=q.slice(from-base,from-base+25);if(!m.length&&!pos&&!due)return;
+  if(m.length){if(sent<base)at=n;sent=from+m.length-1}last=n;put({k:'b',s:from,m,a:exp-1,...pos&&{p:pos}});pos=null;due=false};
+ const tm=setInterval(()=>flush(),100);
+ const c={open:true,relay:true,on(k,f){h[k]?.push(f)},emit(k,d){h[k].forEach(f=>f(d))},
+ send(d){if(!c.open)return;if(d.t=='p'||d.t=='w'){pos=d;return}q.push(d);if(d.t=='bye'||performance.now()-last>100)flush()},
+ got(d){if(Number.isInteger(d.a)&&d.a>=base&&d.a<base+q.length){q.splice(0,d.a-base+1);base=d.a+1;at=performance.now();if(sent<base-1)sent=base-1}
+  if(Array.isArray(d.m)&&d.m.length){due=true;d.m.slice(0,25).forEach((x,k)=>{if(d.s+k===exp){exp++;if(c.open)c.emit('data',x)}})}if(d.p&&c.open)c.emit('data',d.p)},
+ close(){if(c.open){flush();put({k:'x'});c.shut()}},shut(){if(c.open){c.open=false;clearInterval(tm);c.emit('close')}}};return c};
+const rHost=(code,join,up)=>{const M1=new Map(),qs=RB.map(u=>{const q=mq(u,RT+code+'/h',d=>{const id=d.c;if(typeof id!='string'||!/^\w{8,24}$/.test(id))return;let e=M1.get(id);
+  if(d.k=='o'){if(!e){if(M1.size>40)return;const c=rConn(x=>q.pub(RT+code+'/'+id,x));e={c,q};M1.set(id,e);c.on('close',()=>setTimeout(()=>M1.delete(id),3000));join(c)}if(e.q===q&&e.c.open)q.pub(RT+code+'/'+id,{k:'o'});return}
+  if(!e||e.q!==q)return;if(d.k=='x')e.c.shut();else if(d.k=='b'&&e.c.open)e.c.got(d)},up);return q});
+ return{redo:()=>qs.forEach(q=>q.redo()),close:()=>qs.forEach(q=>q.close())}};
+const rFind=(code,found)=>{const id=rid(),me1=RT+code+'/'+id;let c=null,cq=null,q0=null;const t0=Date.now(),hi=(q,i)=>{if(!c&&(!i||Date.now()-t0>3000))q.pub(RT+code+'/h',{c:id,k:'o'})};
+ const qs=RB.map((u,i)=>{const q=mq(u,me1,d=>{if(d.k=='o'){if(!c){cq=q;c=rConn(x=>q.pub(RT+code+'/h',{c:id,...x}));found(c)}return}if(!c||cq!==q)return;if(d.k=='x')c.shut();else if(d.k=='b'&&c.open)c.got(d)},()=>hi(q,i));return q});
+ q0=setInterval(()=>qs.forEach(hi),2000);return{redo:()=>qs.forEach(q=>q.redo()),close(){clearInterval(q0);c?.close();setTimeout(()=>qs.forEach(q=>q.close()),200)}}};
+let hidAt=0,WL=null,wlNo=0;
+const room=()=>N||(T?.net?T:null);
+const awake=async()=>{if(!room()){const w=WL;WL=null;try{await w?.release()}catch(e){}return}if(WL||document.hidden||wlNo>3||!navigator.wakeLock)return;WL={};try{const w=WL=await navigator.wakeLock.request('screen');w.onrelease=()=>{if(WL===w)WL=null}}catch(e){WL=null;wlNo++}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}const o=room();if(!o||!hidAt||Date.now()-hidAt<4000)return;o.r?.redo();const p=o.p;if(p&&!p.destroyed&&o.host)try{if(p.disconnected)p.reconnect();else p.disconnect()}catch(e){}});
+const nAct=()=>{const n=N,now=performance.now();if(!n)return;if(n.host){n.act=now;if(n.wa){n.wa=false;if(!M)show('net')}}else if(n.hi&&!(n.act>now-20000)){n.act=now;netSend({t:'act'})}};
+for(const e of['pointerdown','keydown'])addEventListener(e,()=>nAct(),true);
+setInterval(()=>{awake();const n=N,now=performance.now();if(!n?.host||!n.ready)return;if(M&&mode!='end'||!n.act){n.act=now;return}const q=(now-n.act)/1000;
+ if(q>TIDLE){netSend({t:'bye',idle:1});if(M)leave();netFail(TGONE)}else if(q>TIDLE-60&&!n.wa){n.wa=true;if(!M)show('net')}},1000);
 const SITE='https://nolja79.github.io/rival/',QR='M0 0h7v1h-7zM9 0h1v1h-1zM12 0h2v1h-2zM16 0h5v1h-5zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM13 1h3v1h-3zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h3v1h-3zM16 2h4v1h-4zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h3v1h-3zM18 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM13 4h2v1h-2zM16 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h4v1h-4zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h1v1h-1zM11 7h2v1h-2zM14 7h1v1h-1zM17 7h2v1h-2zM20 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM8 8h2v1h-2zM15 8h1v1h-1zM20 8h2v1h-2zM23 8h1v1h-1zM1 9h5v1h-5zM7 9h6v1h-6zM14 9h2v1h-2zM20 9h3v1h-3zM25 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM4 10h4v1h-4zM16 10h2v1h-2zM19 10h2v1h-2zM25 10h3v1h-3zM1 11h1v1h-1zM4 11h2v1h-2zM7 11h6v1h-6zM14 11h2v1h-2zM18 11h3v1h-3zM24 11h1v1h-1zM26 11h2v1h-2zM0 12h8v1h-8zM9 12h1v1h-1zM11 12h2v1h-2zM16 12h5v1h-5zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h2v1h-2zM1 13h1v1h-1zM4 13h2v1h-2zM7 13h1v1h-1zM9 13h2v1h-2zM15 13h1v1h-1zM19 13h2v1h-2zM0 14h2v1h-2zM3 14h1v1h-1zM5 14h7v1h-7zM15 14h2v1h-2zM21 14h8v1h-8zM2 15h4v1h-4zM7 15h2v1h-2zM10 15h1v1h-1zM12 15h3v1h-3zM16 15h5v1h-5zM22 15h1v1h-1zM24 15h2v1h-2zM27 15h1v1h-1zM6 16h10v1h-10zM17 16h1v1h-1zM19 16h1v1h-1zM27 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM8 17h3v1h-3zM15 17h1v1h-1zM18 17h1v1h-1zM22 17h2v1h-2zM25 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM6 18h3v1h-3zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h2v1h-2zM23 18h1v1h-1zM27 18h2v1h-2zM2 19h1v1h-1zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h2v1h-2zM13 19h1v1h-1zM17 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h2v1h-2zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h2v1h-2zM14 20h3v1h-3zM19 20h6v1h-6zM26 20h1v1h-1zM8 21h1v1h-1zM11 21h3v1h-3zM19 21h2v1h-2zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM10 22h1v1h-1zM13 22h2v1h-2zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM11 23h3v1h-3zM15 23h2v1h-2zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h4v1h-4zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM11 24h1v1h-1zM14 24h4v1h-4zM20 24h5v1h-5zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h2v1h-2zM17 25h11v1h-11zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h4v1h-4zM14 26h1v1h-1zM19 26h1v1h-1zM24 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM14 27h2v1h-2zM17 27h1v1h-1zM19 27h2v1h-2zM22 27h3v1h-3zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h2v1h-2zM12 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM22 28h2v1h-2zM25 28h1v1h-1zM27 28h1v1h-1z';
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}const i=$('#surl');i.focus();i.select();i.setSelectionRange(0,t.length);try{return document.execCommand('copy')}catch(e){return false}};
 const openShare=score=>{$('#shr')?.remove();const tc=document.body.classList.contains('touch'),text=(score?'수호천사의 수학라이벌에서 '+score+' 승리! 너도 도전해 봐. ':'수호천사의 수학라이벌 같이 하자! ')+'3D 대결도 하고 수학, 영어 문제도 푸는 게임이야. 설치 없이 바로 할 수 있어.',w=document.createElement('div');w.id='shr';
