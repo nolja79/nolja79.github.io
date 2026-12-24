@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-const WIN=3, SEG=20, SEGS=3, LOCK=3, QTIME=30, MISS=10;
+const WIN=3, SEG=20, SEGS=3, LOCK=3, QTIME=20, MISS=10;
 const GUNS={
  blaster:{n:'블래스터',t:'균형 잡힌 기본 무기',p:0,dmg:12,rate:.18,ammo:16,speed:75,spread:.006,auto:1,col:'#1479f0'},
  shotgun:{n:'샷건',t:'가까이에서 아주 강해요',p:80,dmg:7,pel:7,rate:.7,ammo:6,speed:60,spread:.06,col:'#f08a1c'},
