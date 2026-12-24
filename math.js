@@ -1,12 +1,9 @@
-/* © 2026 BYTAION. All rights reserved. */
-/* 수학 문제 만들기: 단원 U, 문제 make(단원,번호), 분수 표시 fmt */
+/* 수호천사의 수학라이벌 © 2026 BYTAION. All rights reserved. */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), P=a=>a[R(0,a.length-1)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
-/* 숫자 뒤 조사: 받침이 있으면 앞의 것 */
 const J=(n,a,b)=>'0136 78'.includes(String(n).slice(-1))?n+a:n+b;
 const RO=n=>n+(/[036]$/.test(n)?'으로':'로');
-/* 분수 표기 {3/4}, {1 3/4} */
 const fr=(n,d)=>`{${n}/${d}}`;
 const F=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r?(w?`{${w} ${r}/${d}}`:fr(r,d)):String(w)};
 const fmt=s=>String(s).replace(/\{(?:(\d+) )?([^{}\/ ]+)\/([^{}\/ ]+)\}/g,(m,w,n,d)=>`${w||''}<span class="fr"><i>${n}</i><i>${d}</i></span>`);
@@ -15,7 +12,6 @@ const dec=(n,p)=>String(+(n/10**p).toFixed(p));
 const cop=d=>{let n;do n=R(1,d-1);while(gcd(n,d)>1);return n};
 const divs=n=>{const a=[];for(let i=1;i<=n;i++)if(n%i==0)a.push(i);return a};
 
-/* ---------- 도형 그림 ---------- */
 const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2350" stroke="#fff" stroke-width="4" paint-order="stroke">${s}</text>`;
 const G=(b,h=140)=>`<svg viewBox="0 0 220 ${h}" role="img" aria-label="문제 그림">${b}</svg>`;
 const poly=p=>`<polygon points="${p}" fill="#bcd6ff" stroke="#1b2350" stroke-width="3" stroke-linejoin="round"/>`;
@@ -32,7 +28,6 @@ const shape={
 };
 const tab=(x,y,a,b)=>`<table class="t"><tr><td>${a}</td>${x.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td>${b}</td>${y.map(v=>`<td>${v}</td>`).join('')}</tr></table>`;
 
-/* ---------- 문제 만들기: q 문제, a 답, w 오답, u 단위, h 힌트, e 풀이 ---------- */
 const frac2=()=>{let a,b;do{a=P([2,3,4,5,6,8,9,10]);b=P([2,3,4,5,6,8,9,10])}while(a==b||lcm(a,b)>40);return[cop(a),a,cop(b),b]};
 let U=[
 {n:'자연수의 혼합 계산',p:'순서별',g:[
@@ -114,7 +109,6 @@ let U=[
  ()=>{const k=R(2,5),[t,a,e]=P([[`빨간 공만 ${k}개 든 주머니에서 공 1개를 꺼낼 때, 빨간 공이 나올`,'1','확실하다 → 1'],[`빨간 공만 ${k}개 든 주머니에서 공 1개를 꺼낼 때, 파란 공이 나올`,'0','불가능하다 → 0'],[`빨간 공 ${k}개와 파란 공 ${k}개가 든 주머니에서 공 1개를 꺼낼 때, 빨간 공이 나올`,'{1/2}','반반이다 → {1/2}'],['주사위를 한 번 굴릴 때, 짝수가 나올','{1/2}','짝수는 2, 4, 6으로 6개 중 3개, 반반이다 → {1/2}'],['주사위를 한 번 굴릴 때, 7이 나올','0','불가능하다 → 0']]);return{q:`${t} 가능성을 수로 나타내면?`,a,w:['0','{1/2}','1','{1/4}'],pick:1,h:'불가능하다 0, 반반이다 {1/2}, 확실하다 1',e}},
  ()=>{const[a,w]=P([[['동전을 던지면 그림 면이 나온다','반반이다']],[['내일은 해가 서쪽에서 뜬다','불가능하다']],[['5월 다음에는 6월이 온다','확실하다']],[['주사위를 굴리면 홀수가 나온다','반반이다']],[['사람이 맨몸으로 태양까지 걸어간다','불가능하다']],[['3과 4를 더하면 7이 된다','확실하다']]])[0];return{q:`“${a}”의 가능성을 말로 나타내면?`,a:w,w:['확실하다','반반이다','불가능하다'],pick:1,h:'반드시 일어나는지, 절대 안 일어나는지, 반반인지 생각해요.',e:`이 일이 일어날 가능성은 “${w}”`}}]}
 ];
-/* 보기 4개 완성 */
 const make=(ui,gi)=>{
  const o=U[ui].g[gi]();o.a=String(o.a);o.ui=ui;
  const k=o.same?String:val,seen=new Set([k(o.a)]),w=[];
@@ -124,13 +118,11 @@ const make=(ui,gi)=>{
  if(m){const d=+m[3],n=+(m[1]||0)*d+ +m[2];for(const i of[1,2,3,4])add(F(n+i,d))}
  else if(/^\d+$/.test(o.a))for(const i of[1,-1,2,3,4])add(+o.a+i);
  else if(/^\d+\.\d+$/.test(o.a)){const p=o.a.split('.')[1].length;for(const i of[1,2,3])add((+o.a+i/10**p).toFixed(p))}
- /* 분수 뒤 조사: 분자를 읽은 소리에 맞춘다 */
  const fix=s=>String(s).replace(/(\{(?:\d+ )?(\d+)\/\d+\})(을|를|은|는|과|와)(?![가-힣])/g,(m,f,n,j)=>f+{을:'을를',를:'을를',은:'은는',는:'은는',과:'과와',와:'과와'}[j][/[2459]$/.test(n)?1:0])
   .replace(/(\d)(을|를|은|는|과|와)(?![가-힣])/g,(m,n,j)=>n+{을:'을를',를:'을를',은:'은는',는:'은는',과:'과와',와:'과와'}[j][/[2459]/.test(n)?1:0]).replace(/([2459])이에요/g,'$1예요')
   .replace(/((?:\d|몇 )장)(를|가|와)(?![가-힣])/g,(m,f,j)=>f+{를:'을',가:'이',와:'과'}[j]).replace(/([036])로(?![가-힣])/g,'$1으로').replace('동전로','동전으로').replace(/(\d) 세 /,'$1세 ').replace(/면 ([가-바])와\(과\)/,(m,c)=>'면 '+c+'와');for(const k of['q','h','e'])o[k]=fix(o[k]);
  o.c=mix([o.a,...w]);o.k=/^\d+(\.\d+)?$/.test(o.a)&&!o.pick;delete o.w;return o};
 
-/* ---------- 문제 유형 더하기: more(단원 번호, 만드는 함수들). 이름과 물건, 수가 매번 바뀐다 ---------- */
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28>0?a:b);
 const NM=['지우','하나','도하','시아','유나','태호','서아','민서','로하','준서','은우','지호'],who=()=>P(NM),two=()=>mix(NM).slice(0,2);
 const TH=[['구슬','개'],['카드','장'],['딱지','장'],['사탕','개'],['스티커','장'],['블록','개'],['별 조각','개'],['초콜릿','개'],['연필','자루'],['화살','개'],['쿠키','개'],['보석','개']],thing=()=>P(TH);
@@ -247,8 +239,6 @@ more(11,
  ()=>{const n=P([2,4,6,8,10,12]),t=P([['확실하다',n,0],['불가능하다',0,n],['반반이다',n/2,n/2]]),c=P([['빨간','파란'],['노란','초록'],['흰','검은']]);return{q:`${c[0]} 구슬 ${t[1]}개와 ${c[1]} 구슬 ${t[2]}개가 든 주머니에서 1개를 꺼낼 때, ${c[0]} 구슬이 나올 가능성은?`,a:t[0],w:['확실하다','불가능하다','반반이다','~아닐 것 같다'],pick:1,h:'전체 중에서 얼마나 들어 있는지 보세요.',e:`전체 ${n}개 중 ${c[0]} 구슬 ${t[1]}개 → ${t[0]}`}},
  ()=>{const[a,b]=two(),n=R(3,5),x=R(10,30),d=R(1,6),t=P(['줄넘기','제기차기','팔굽혀펴기','공 던지기']);return{q:`${a}의 ${t} 기록 평균은 ${x+d}번, ${b}의 평균은 ${x}번이에요. 둘 다 ${n}일 동안 했다면 ${a}는 ${b}보다 모두 몇 번 더 했을까요?`,a:d*n,u:'번',w:[d,d*n+n,(x+d)*n],h:'하루에 평균 몇 번 더 했는지 구해요.',e:`(${x+d} − ${x}) × ${n} = ${d*n}`}},
  ()=>{const n=R(4,6),m=R(20,60),L=[...Array(n-1)].map(()=>m+R(-8,8)),x=m*n-L.reduce((a,b)=>a+b);return x<1?U[11].g[0]():{q:`요일별 ${P(['방문자 수','읽은 쪽수','모은 코인 수','푼 문제 수'])}의 평균이 ${m}이에요. ${L.join(', ')}, □에서 □에 알맞은 수는?`,a:x,w:[m,x+n,x-2],h:'평균 × 개수로 전체 합을 구해요.',e:`${m} × ${n} − (${L.join(' + ')}) = ${x}`}});
-/* 문제팩. 확장팩 파일(pack1.js, pack2.js ...)은 addPack 으로 자기 단원을 등록한다. 단원은 12개까지 */
 const PACKS=[{id:'g5',n:'5학년 기본',half:6,units:U}];
 const addPack=p=>{if(!p.id||!p.units?.length||PACKS.some(x=>x.id==p.id))return;p.units=p.units.slice(0,12);PACKS.push(p)};
-/* pack1.js 부터 번호 차례로 찾고, 없는 번호가 나오면 게임을 시작한다 */
 const loadPacks=(then,i=1)=>{const n=PACKS.length,s=document.createElement('script');s.src='pack'+i+'.js';s.onload=()=>PACKS.length>n?loadPacks(then,i+1):then();s.onerror=()=>then();document.body.append(s)};
