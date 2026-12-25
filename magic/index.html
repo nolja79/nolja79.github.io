@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#2a1b54">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="author" content="BYTAION">
+<meta name="copyright" content="Copyright © 2026 BYTAION by GiL. All rights reserved.">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>율율이의 매직라이벌</title>
+<meta name="description" content="마법 지팡이로 겨루는 3D 결투 게임. 문제를 풀면 마법이 강해져요.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BYTAION"><meta property="og:url" content="https://nolja79.github.io/magic/"><meta property="og:title" content="율율이의 매직라이벌"><meta property="og:description" content="마법 지팡이로 겨루는 3D 결투 게임. 휴대폰과 PC에서 친구와 함께!"><meta property="og:image" content="https://nolja79.github.io/magic/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="menu" hidden>
+ <header id="top"><h1>율율이의 매직라이벌</h1><div id="who"></div></header>
+ <nav id="nav"></nav>
+ <aside id="side"></aside>
+ <footer id="copy">Copyright © 2026 BYTAION by GiL. All rights reserved.</footer>
+</div>
+<div id="hud" hidden>
+ <div id="score">
+  <div class="pl a"><b id="na"></b><span class="bar"><i id="ha"></i><u id="aa"></u></span><span class="pips" id="pa"></span></div>
+  <div id="time"><b id="tm">30</b><span id="rd"></span></div>
+  <div class="pl b"><b id="nb"></b><span class="bar"><i id="hb"></i><u id="ab"></u></span><span class="pips" id="pb"></span></div>
+ </div>
+ <div id="cross"><i></i><i></i><i></i><i></i></div><div id="mark"></div><div id="dir"><i></i></div><div id="frost"></div><div id="hurt"></div>
+ <div id="say" aria-live="polite"></div>
+ <div id="life"><div class="lb"><span id="hpn">100</span><span id="arn"></span></div><span class="bar"><i id="hp"></i><u id="ar"></u></span><div id="pow" hidden></div></div>
+ <div id="keys"></div>
+ <div id="feed"></div>
+ <div id="task" hidden></div>
+ <div id="lz"><div id="stick"><i></i></div></div>
+ <div id="sk"></div>
+ <button id="tF" aria-label="마법 발사"></button><button id="tJ" aria-label="점프"></button><button id="tP" aria-label="잠시 멈춤">Ⅱ</button>
+ <div id="book" hidden></div>
+</div>
+<div id="ov" hidden></div>
+<script>
+(()=>{
+const add=(u,ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.append(s)};
+const chain=(l,i=0)=>i<l.length&&add(l[i],()=>chain(l,i+1));
+const start=()=>{document.getElementById('menu').hidden=false;add('three.min.js',()=>add('math.js',()=>loadPacks(()=>chain(['config.js','net.js','world.js','game.js']))))};
+const base=location.href.split(/[?#]/)[0],code=(/[?&#]r=?(\d{6})/.exec(location.search+location.hash)||[])[1],inner=/[?&]in=1/.test(location.search);
+if(code)history.replaceState(null,'',base+(inner?'?in=1':'')+'#r'+code);
+const go=()=>{
+if(window!==top||inner||!matchMedia('(pointer:coarse)').matches)return start();
+let v='';try{v=localStorage.getItem('magic-rivals-view')||''}catch(e){}
+document.body.innerHTML='<div id="shell"><iframe id="play" title="율율이의 매직라이벌" allow="fullscreen; clipboard-write; web-share; autoplay"></iframe></div>';
+const box=document.getElementById('shell'),f=document.getElementById('play');f.src=base+'?in=1'+location.hash;if(location.hash)history.replaceState(null,'',base);
+const lay=()=>{const w=box.clientWidth,h=box.clientHeight,t=screen.orientation&&screen.orientation.type,land=t?t.startsWith('landscape'):innerWidth>innerHeight,r=v&&(v=='land')!=land;f.style.width=(r?h:w)+'px';f.style.height=(r?w:h)+'px';f.style.transform=r?'translate('+w+'px,0) rotate(90deg)':''};
+const turn=async()=>{try{await screen.orientation.lock(v=='port'?'portrait':'landscape')}catch(e){}lay()};
+new ResizeObserver(lay).observe(box);addEventListener('orientationchange',()=>setTimeout(lay,250));lay();
+addEventListener('message',async e=>{if(e.source!==f.contentWindow||!e.data)return;
+ if(e.data.view=='land'||e.data.view=='port'){v=e.data.view;lay();if(document.fullscreenElement)turn()}
+ if(e.data.full)try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await turn()}catch(x){}});
+};
+const ua=navigator.userAgent,ka=/KAKAOTALK/i.test(ua),an=/Android/i.test(ua);let stay=false;try{stay=sessionStorage.getItem('magic-stay')}catch(e){}
+if(window!==top||stay||!(ka||/NAVER\(inapp|Instagram|FBAN|FBAV| Line\//i.test(ua)))return go();
+const url=base+(code?'?r='+code:''),w=document.createElement('div');w.id='inapp';
+w.innerHTML='<h1>율율이의 매직라이벌</h1><p>'+(ka?'카카오톡':'이 앱')+' 안에서는 화면이 작게 나와요.<br>어디에서 할지 골라 주세요!</p>'+(ka||an?'<button class="go" id="xo">'+(an?'크롬으로':'사파리로')+' 열기</button>':'')+'<button id="xs">그냥 여기서 할래요</button><p>버튼이 안 되면 화면의 '+(an?'<b>⋮ 메뉴</b>에서 <b>다른 브라우저로 열기</b>':'<b>공유 버튼</b>에서 <b>Safari로 열기</b>')+'를 눌러 주세요.</p>';document.body.append(w);
+const xo=document.getElementById('xo');if(xo)xo.onclick=()=>{location.href=an?'intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end':'kakaotalk://web/openExternal?url='+encodeURIComponent(url)};
+document.getElementById('xs').onclick=()=>{try{sessionStorage.setItem('magic-stay','1')}catch(e){}w.remove();go()};
+})();
+</script>
+</body>
+</html>
