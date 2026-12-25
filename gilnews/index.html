@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="BYTAION">
+<title>GiL-news</title>
+<script>if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('mob')</script>
+<meta name="description" content="PC 화면 어디에 둬도, 언제든 세상의 모든 이야기를 볼 수 있습니다">
+<meta property="og:title" content="GiL-news, 눈치 보지 말고 뉴스 보기"><meta property="og:description" content="PC 화면 어디에 둬도, 언제든 세상의 모든 이야기를 볼 수 있습니다">
+<meta property="og:image" content="https://nolja79.github.io/gilnews/share.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2221%22%20fill%3D%22%230f70ff%22/%3E%3Cg%20transform%3D%22translate%2813%2013%29%20scale%28.346%29%20translate%28-200%20-21%29%22%3E%3Cpath%20fill%3D%22%23a6c6ff%22%20d%3D%22M200%2047%20275%20112%20301%20210z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M414%2021%20288%20115%20315%20235z%22/%3E%3Cpath%20fill%3D%22%23a8f0ff%22%20d%3D%22M414%20132%20331%20179%20375%20235z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#0b1b3a;font:17px/1.65 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}h1,h2,h3{line-height:1.2;letter-spacing:-.03em;font-weight:750}
+a{color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a8f0ff;outline-offset:4px;border-radius:12px}
+.in{max-width:1240px;margin:auto;padding-inline:max(5vw,20px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:#fff;color:#0a4cc0;text-decoration:none;font-weight:700;border-radius:12px;padding:8px 20px}
+.btn:hover{background:#a8f0ff}.big{font-size:19px;padding:15px 30px}
+.crease{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+/* 첫 화면 */
+.hero{background:#0d69f5;color:#fff;overflow:hidden;position:relative;isolation:isolate}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px clamp(18px,2.4vw,40px)}
+nav svg,footer svg{display:block;height:46px;width:auto}nav a>svg{overflow:visible;filter:drop-shadow(0 3px 5px #031a4d80)}nav div{display:flex;align-items:center;gap:6px}nav div a:not(.btn){text-decoration:none;font-weight:600;font-size:16px;padding:9px 12px;border-radius:8px}nav div a:not(.btn):hover{background:#ffffff26}
+.say{text-align:center;padding-block:clamp(36px,6vw,76px) clamp(36px,5vw,60px)}
+.app{display:block;font-size:22px;font-weight:700;margin-bottom:14px}h1{font-size:clamp(36px,6vw,72px);line-height:1.14;font-weight:780;text-wrap:balance}
+.say p{font-size:clamp(17px,2vw,21px);margin:18px auto 28px;max-width:28em;text-wrap:balance}
+.say small{display:block;margin-top:14px;font-size:15px}.say .pconly{font-size:16px;margin:14px auto 0}
+/* 휴대폰: 내려받기 대신 PC로 주소 보내기 */
+.m,.mob a[href$=".zip"]{display:none!important}.mob .say span.m{display:inline!important}.mob button.m{display:inline-flex!important;margin-top:20px;border:0;font:inherit;font-weight:700;font-size:19px;cursor:pointer}.mob p.m{display:block!important;margin:12px auto 0;font-size:16px;min-height:1.6em}.mob .say .pconly{background:#071a3d59;border-radius:16px;padding:16px 20px;font-size:17px}
+.pc{background:#071a3d;border-radius:26px 26px 0 0;padding:12px 12px 0;max-width:1080px;margin:auto}
+.desk{position:relative;height:clamp(260px,34vw,390px);border-radius:16px 16px 0 0;overflow:hidden;background:#0a4cc0}.desk>svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:absolute;z-index:1;inset:auto 0 0;height:46px;background:#071a3d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px}
+.bar i{display:grid;grid-template-columns:8px 8px;gap:2px}.bar i:before,.bar i:after{content:"";height:18px;background:linear-gradient(#fff 8px,transparent 8px 10px,#fff 10px)}
+.tick{position:absolute;z-index:2;left:4%;top:24%;touch-action:none;cursor:grab;user-select:none;width:min(88%,700px);height:64px;border-radius:32px;padding:6px;display:flex;gap:8px;background:var(--a);box-shadow:0 18px 40px #0006;transition:background .25s}
+.name{flex:none;border-radius:26px;padding:0 20px;display:flex;align-items:center;gap:6px;font:700 22px "Segoe UI",sans-serif;color:var(--b);background:var(--c)}
+.name span{font-size:14px}
+.slot{flex:1;border-radius:26px;overflow:hidden;background:var(--d)}
+.roll{animation:roll 16s infinite}
+.roll div{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:18px;white-space:nowrap;color:var(--e)}
+.roll b{flex:none;background:var(--f);color:var(--g);border-radius:10px;font-size:15px;padding:2px 10px}
+.roll span{overflow:hidden;text-overflow:ellipsis}
+@keyframes roll{0%,22%{transform:none}25%,47%{transform:translateY(-52px)}50%,72%{transform:translateY(-104px)}75%,97%{transform:translateY(-156px)}100%{transform:translateY(-208px)}}
+.pick{position:absolute;z-index:2;left:50%;translate:-50%;bottom:54px;display:flex;gap:4px}
+.hint{position:absolute;z-index:1;left:4%;top:calc(24% - 38px);color:#fff;font-size:15px;transition:opacity .3s}.tick:active{cursor:grabbing}.tick:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pick button{flex:none;width:44px;height:44px;border:0;background:none;padding:7px;cursor:pointer}
+.pick button:before{content:"";display:block;box-sizing:border-box;height:30px;border-radius:50%;background:var(--s);border:3px solid #fff;box-shadow:0 2px 8px #0004}
+.pick [aria-pressed=true]:before{outline:3px solid #a8f0ff}
+/* 기능 */
+.band{padding-block:clamp(56px,8vw,104px)}
+h2{font-size:clamp(30px,4.4vw,50px);margin-bottom:clamp(24px,3vw,40px)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.grid article{grid-column:span 2;border-radius:20px;padding:30px;background:#eaf1ff;display:flex;flex-direction:column;gap:8px;min-height:270px}
+.grid .w{grid-column:span 4}.grid .o{background:#0a4cc0;color:#fff}.grid .y{grid-column:1/-1;background:#a8f0ff;color:#07254f}
+h3{font-size:25px}.grid p{max-width:30em;text-wrap:pretty}
+.pic{margin-top:auto;padding-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border-radius:99px;padding:6px 14px;font-size:15px;background:#fff;color:#44546f}.chips .on{background:#0d69f5;color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
+.days div{background:#fff;border-radius:14px;padding:10px 0}.days b{display:block;font-size:17px}
+.num{font-size:clamp(60px,7vw,84px);font-weight:800;letter-spacing:-.05em;line-height:1}
+/* 업데이트 */
+.up{background:#071a3d;color:#fff;position:relative;overflow:hidden;isolation:isolate}.up>svg{position:absolute;z-index:-1;height:120%;right:-60px;top:-10%;opacity:.5}
+.up .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,6vw,90px);align-items:start}.up h2{margin-bottom:16px}.up p{font-size:18px;max-width:25em;color:#cfdcf5}
+.week{display:flex;gap:8px;margin:28px 0}.week span{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;font-weight:600;color:#9db3da;background:#12295a}.week .on{background:#a8f0ff;color:#07254f;font-weight:800}
+.log{background:#fff;color:#0b1b3a;border-radius:20px;padding:30px}.log h3{font-size:24px;margin-bottom:14px}.log ul{list-style:none;padding:0;border-top:1px solid #d5e0f3}.log li{padding:15px 0 15px 32px;border-bottom:1px solid #d5e0f3;position:relative;font-weight:500}.log li:before{content:"";position:absolute;left:4px;top:21px;width:15px;height:14px;background:#0d69f5;clip-path:polygon(100% 0,0 45%,42% 100%)}
+.log small{display:block;font-size:15px;color:#44546f;margin-top:16px}
+/* 설치 */
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:28px 32px;counter-reset:n}
+.steps li{counter-increment:n}.steps li:before{content:counter(n);display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#0d69f5;color:#fff;font-weight:800;font-size:19px;margin-bottom:16px}
+.steps h3{font-size:21px;margin-bottom:6px}
+.ask{margin-top:clamp(40px,5vw,64px);border-top:1px solid #d5e0f3}
+details{border-bottom:1px solid #d5e0f3}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:19px;padding:20px 0;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:26px;line-height:1}[open] summary:after{content:"−"}
+details p{padding-bottom:22px;max-width:46em;color:#44546f}
+footer{border-top:1px solid #d5e0f3;color:#44546f;padding-block:32px;font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+@media(max-width:860px){.up .in{grid-template-columns:minmax(0,1fr)}.up>svg{height:50%;top:0}.grid article,.grid .w{grid-column:1/-1;min-height:0}}
+@media(max-width:600px){nav svg{height:32px}nav div a:not(.btn){display:none}.week{gap:6px}.week span{width:38px}.log{padding:24px 22px}.grid article{grid-column:1/-1;min-height:0;padding:24px}.name span{display:none}.name{font-size:19px;padding:0 14px}.roll div{font-size:15px;gap:8px;padding:0 12px}.roll b{font-size:13px}.days{font-size:12px;gap:4px}.days b{font-size:14px}}
+@media(max-width:600px){footer span{font-size:14px;letter-spacing:-.01em}}
+@media(prefers-reduced-motion:reduce){.roll{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><svg class="crease" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#1f78ff" d="M1200 0 620 420 740 0z"/><path fill="#0a5fe3" d="M1200 0v700H905z"/><path fill="#0b61e8" d="M0 0 420 700H0z"/><path fill="#1572fb" d="M0 0 620 420 740 700H420z"/></svg>
+<nav><a href="../" aria-label="BYTAION 첫 화면"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 338 80" aria-hidden="true"><g transform="scale(.367) translate(-198 -19)"><path fill="#a6c6ff" d="M200 47 275 112 301 210z"/><path fill="#fff" d="M414 21 288 115 315 235z"/><path fill="#a8f0ff" d="M414 132 331 179 375 235z"/></g><svg x="96" y="23.5" width="241" height="33" viewBox="0 0 241 33"><g fill="none" stroke="#fff" stroke-miterlimit="10"><path stroke-width="6" d="M3.0 3.0H22.75a6.75 6.75 0 0 1 0 13.5H3.0M22.75 16.5a6.75 6.75 0 0 1 0 13.5H3.0V0M36-1 53 18 70-1M53 17V33"/><path stroke-width="6" d="M73 3.0h31M88.5 3.0V33M102.5 36 122 1.5 141.5 36M150 0V33"/><rect stroke-width="6" x="162.5" y="3.0" width="37" height="27" rx="13.5"/><path stroke-width="6" d="M212.0 33V5L238.0 28V0"/></g></svg></svg></a><div><a href="#update">업데이트</a><a href="#install">설치 방법</a><a class="btn" href="https://github.com/nolja79/nolja79.github.io/releases/download/gilnews-v1.2.0/GiLnews_install.zip">내려받기</a></div></nav><div class="in">
+<div class="say"><b class="app">GiL-news</b><h1>눈치 보지 말고, 뉴스 보기</h1>
+<p>PC 화면 어디에 둬도, 언제든 세상의 모든 이야기를 볼 수 있습니다.</p>
+<a class="btn big" id="download" href="https://github.com/nolja79/nolja79.github.io/releases/download/gilnews-v1.2.0/GiLnews_install.zip">Windows용 무료 내려받기</a>
+<small>버전 1.2.0, 약 34MB, Windows 10 이상(64비트)</small>
+<p class="pconly"><b>Windows PC 전용 프로그램입니다.</b> 휴대폰과 태블릿에서는 사용할 수 없습니다.<span class="m"> 주소를 PC로 보내 PC에서 내려받으세요.</span></p><button class="btn big m" id="send" type="button">PC로 주소 보내기</button><p class="m" id="sent" role="status"></p></div>
+<div class="pc"><div class="desk" id="desk"><svg viewBox="0 0 1200 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#083c9b" d="M0 0 420 430H0z"/><path fill="#0d57d8" d="M0 0 620 260 760 430H420z"/><path fill="#1468ee" d="M1200 0 620 260 760 0z"/><path fill="#073a96" d="M1200 0v430H900z"/><g transform="translate(700 20) scale(1.55) translate(-198 -19)"><path fill="#a6c6ff" d="M200 47 275 112 301 210z"/><path fill="#fff" d="M414 21 288 115 315 235z"/><path fill="#a8f0ff" d="M414 132 331 179 375 235z"/></g></svg>
+<span class="hint" id="hint">티커를 끌어서 옮겨 보세요</span>
+<div class="pick" id="pick" role="group" aria-label="테마 미리 보기"></div>
+<div class="tick" role="img" tabindex="0" id="tick" aria-label="뉴스와 날씨가 한 줄씩 넘어가는 예시. 끌거나 방향키로 옮길 수 있음"><div class="name">GiL<span>NEWS</span></div><div class="slot"><div class="roll">
+<div><b>날씨</b><span>금 맑음 3/11° ┃ 토 구름많음 1/9° ┃ 일 눈 -2/4°</span></div>
+<div><b>통신사</b><span>주말 전국 맑고 포근… 큰 일교차 주의</span></div>
+<div><b>경제지</b><span>전통시장 온라인 주문, 1년 새 크게 늘어</span></div>
+<div><b>구글 트렌드</b><span>크리스마스 (검색 5,000+)</span></div>
+<div><b>날씨</b><span>금 맑음 3/11° ┃ 토 구름많음 1/9° ┃ 일 눈 -2/4°</span></div>
+</div></div></div>
+<div class="bar" aria-hidden="true"><i></i><span>오후 1:00</span></div>
+</div></div>
+</div></header>
+<main>
+<section class="band"><div class="in"><h2>보고 싶은 소식만, 한 줄로</h2><div class="grid">
+<article class="w"><h3>언론사 30여 곳을 골고루</h3><p>원하는 곳만 켜 두면 한 곳에 치우치지 않게 섞어서 보여 줍니다. 제목을 누르면 기사가 열립니다.</p>
+<div class="pic chips"><span class="on">종합 일간지</span><span class="on">경제지</span><span>방송사</span><span class="on">IT, 과학</span><span>의약, 바이오</span><span class="on">지역 언론</span><span>영자지</span><span class="on">구글 트렌드</span></div></article>
+<article class="o"><h3>오래된 뉴스는 빼고</h3><p>올라온 지 20시간이 지난 뉴스는 보여 주지 않습니다.</p><div class="pic num">20시간</div></article>
+<article class="w y"><h3>우리 동네 일주일 날씨</h3><p>동네 이름을 직접 입력합니다. 위치를 추적하지 않습니다.</p><div class="pic days"><div>금<b>3/11°</b>맑음</div><div>토<b>1/9°</b>구름</div><div>일<b>-2/4°</b>눈</div><div>월<b>-3/3°</b>흐림</div><div>화<b>-1/6°</b>맑음</div><div>수<b>0/8°</b>맑음</div><div>목<b>2/9°</b>구름</div></div></article>
+</div><p style="font-size:14px;margin-top:16px;color:#44546f">뉴스 제목과 날씨는 예시입니다.</p></div></section>
+<section class="band up" id="update"><svg xmlns="http://www.w3.org/2000/svg" viewBox="198 19 218 218" aria-hidden="true"><path fill="#14306b" d="M200 47 275 112 301 210z"/><path fill="#0e2656" d="M414 21 288 115 315 235z"/><path fill="#17387c" d="M414 132 331 179 375 235z"/></svg><div class="in"><div><h2>업데이트는 알아서</h2><p>매주 목요일 오후 1시에 새 버전을 확인해 스스로 바꿉니다. 설정은 그대로 남습니다.</p><div class="week" role="img" aria-label="매주 목요일"><span>월</span><span>화</span><span>수</span><span class="on">목</span><span>금</span><span>토</span><span>일</span></div><a class="btn" href="https://github.com/nolja79/nolja79.github.io/releases/download/gilnews-v1.2.0/GiLnews_install.zip">최신 버전 내려받기</a></div>
+<div class="log"><h3>버전 1.2.0에서 바뀐 점</h3><ul><li>새 버전이 나오면 목요일 오후 1시에 자동으로 업데이트됩니다.</li><li>언론사명과 제목이 한 줄로 부드럽게 넘어갑니다.</li><li>소프트 글라스 테마 2종과 구글 트렌드를 추가했습니다.</li><li>20시간이 지난 뉴스와 연결되지 않는 언론사는 자동으로 빠집니다.</li></ul><small>바로 바꾸고 싶으면 티커를 오른쪽 버튼으로 눌러 업데이트 확인을 고르세요.</small></div></div></section>
+<section class="band" id="install"><div class="in"><h2>설치는 세 단계</h2>
+<ol class="steps">
+<li><h3>압축 풀기</h3><p>PC에서 내려받은 ZIP 파일을 마우스 오른쪽 버튼으로 눌러 압축을 풉니다.</p></li>
+<li><h3>설치하기</h3><p>GiLnews_install.exe를 실행하고 안내를 따릅니다. 관리자 권한은 필요 없습니다.</p></li>
+<li><h3>내 것으로 꾸미기</h3><p>티커를 오른쪽 버튼으로 눌러 동네와 테마 16가지 중 하나를 고릅니다.</p></li>
+</ol>
+<div class="ask">
+<details open><summary>"Windows의 PC 보호" 창이 나와요</summary><p>서명이 없는 프로그램이라 나오는 안내입니다. 이 페이지에서 받은 파일이 맞는지 확인한 뒤 추가 정보, 실행을 차례로 누르세요.</p></details>
+<details><summary>개인정보를 가져가나요?</summary><p>위치를 추적하지 않고, 설정은 내 PC에만 저장합니다. 날씨를 볼 때 입력한 동네 이름과 좌표가 OpenStreetMap과 Open-Meteo에 전달되고, 업데이트는 GitHub에서 확인합니다.</p></details>
+<details><summary>목요일 1시에 PC가 꺼져 있으면요?</summary><p>다음에 켰을 때 확인합니다. 바꾸는 동안 티커가 10초쯤 사라졌다가 다시 나타나고, 설정은 그대로입니다. 바로 받고 싶으면 티커를 오른쪽 버튼으로 눌러 업데이트 확인을 고르세요.</p></details>
+<details><summary>뉴스와 날씨는 어디서 오나요?</summary><p>뉴스 제목은 각 언론사의 RSS에서 가져오며 저작권은 해당 언론사에 있습니다. 날씨는 <a href="https://open-meteo.com/">Open-Meteo</a>, 지도 정보는 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>의 자료입니다.</p></details>
+</div></div></section>
+</main>
+<footer><div class="in"><a href="../" aria-label="BYTAION 첫 화면"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 338 80" aria-hidden="true"><g transform="scale(.367) translate(-198 -19)"><path fill="#6f97e0" d="M200 47 275 112 301 210z"/><path fill="#0a4cc0" d="M414 21 288 115 315 235z"/><path fill="#1ba8e6" d="M414 132 331 179 375 235z"/></g><svg x="96" y="23.5" width="241" height="33" viewBox="0 0 241 33"><g fill="none" stroke="#0a4cc0" stroke-miterlimit="10"><path stroke-width="6" d="M3.0 3.0H22.75a6.75 6.75 0 0 1 0 13.5H3.0M22.75 16.5a6.75 6.75 0 0 1 0 13.5H3.0V0M36-1 53 18 70-1M53 17V33"/><path stroke-width="6" d="M73 3.0h31M88.5 3.0V33M102.5 36 122 1.5 141.5 36M150 0V33"/><rect stroke-width="6" x="162.5" y="3.0" width="37" height="27" rx="13.5"/><path stroke-width="6" d="M212.0 33V5L238.0 28V0"/></g></svg></svg></a><span>Copyright © 2026 BYTAION by GiL. All rights reserved.</span></div></footer>
+<script>{
+// 실제 프로그램 테마의 색: 이름, 단추 색, 바탕, 로고 글자, 로고 바탕, 제목 바탕, 제목, 언론사 바탕, 언론사 글자
+const T=[["소프트 글라스 라이트","#e4ebf5","linear-gradient(#f6f9fd,#d3dce9)","#2569a3","#fff","#edf2f9","#25314b","#cfe6fa","#2569a3"],
+["소프트 글라스 다크","#343945","linear-gradient(#4a5160,#262a33)","#8fcbff","#343945","#282d38","#eef2f9","#34506e","#a5d8ff"],
+["로즈 핑크","#d81b60","#f0bccb","#fff","#d81b60","#fff7f9","#3d1f2b","#fbd0dd","#a3153f"],
+["포레스트 그린","#2c6a40","#2c6a40","#a8f0bb","#1d4a2b","#16301f","#e7f5ea","#245c35","#a8f0bb"],
+["선셋 오렌지","#ff7a3d","#7a3b24","#2b1208","#ff7a3d","#4a251a","#fff1e6","#ff7a3d","#2b1208"]];
+const desk=document.getElementById('desk'),pick=document.getElementById('pick');
+const use=i=>{T[i].slice(2).forEach((c,n)=>desk.style.setProperty('--'+'abcdefg'[n],c));[...pick.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i))};
+T.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.title=t[0];b.setAttribute('aria-label',t[0]+' 테마');b.style.setProperty('--s',t[1]);b.onclick=()=>use(i);pick.append(b)});use(0);
+document.getElementById('send').onclick=async()=>{const u=location.origin+location.pathname,say=t=>document.getElementById('sent').textContent=t;
+if(navigator.share){try{await navigator.share({title:'GiL-news',url:u})}catch{}return}
+try{await navigator.clipboard.writeText(u);say('주소를 복사했습니다. 메신저나 메일로 보내 PC에서 여세요.')}catch{say(u)}};
+// 티커를 끌거나 방향키로 옮기기 (바탕 화면 밖으로는 나가지 않음)
+const tick=document.getElementById('tick'),hint=document.getElementById('hint');let from=null;
+const move=(x,y)=>{tick.style.left=Math.max(0,Math.min(x,desk.clientWidth-tick.offsetWidth))+'px';tick.style.top=Math.max(0,Math.min(y,desk.clientHeight-46-tick.offsetHeight))+'px';hint.style.opacity=0};
+tick.onpointerdown=e=>{from=[e.clientX-tick.offsetLeft,e.clientY-tick.offsetTop];tick.setPointerCapture(e.pointerId)};
+tick.onpointermove=e=>{if(from)move(e.clientX-from[0],e.clientY-from[1])};tick.onpointerup=tick.onpointercancel=()=>{from=null};
+tick.onkeydown=e=>{const d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(d){e.preventDefault();move(tick.offsetLeft+d[0],tick.offsetTop+d[1])}};
+addEventListener('resize',()=>{if(tick.style.left)move(tick.offsetLeft,tick.offsetTop)});
+}</script>
+</body>
+</html>
