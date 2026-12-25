@@ -620,7 +620,7 @@ const buildExpo=()=>{HALF=24;SPAWN=20;BASE=0;zone=-1;const night=isNight();light
  const pick=(gap,sky)=>{for(let g=gap;g>1;g--)for(let i=0;i<120;i++){const p=ok[Math.floor(rnd()*ok.length)];if([...loot,...pads].some(l=>Math.hypot(l.x-p[0],l.z-p[1])<g)||sky&&boxes.some(b=>Math.abs(b.x-p[0])<b.w/2+1.5&&Math.abs(b.z-p[1])<b.d/2+1.5))continue;return p}return ok[0]};
  for(const type of['ammo','ammo','ammo','heal','gun']){const[x,z]=pick(9);addLoot(type,x,z,0);addLoot(type,-x,-z,0)}
  const[x,z]=pick(5,true);for(const s of[1,-1]){pads.push({x:x*s,z:z*s});cube(lootG,'#15181f',2,.1,2,x*s,.07,z*s);cube(lootG,glow('#ffd21f'),1.5,.12,1.5,x*s,.08,z*s,false)}};
-const MAPS={block:['원래 맵'],river:['은하리'],expo:['엑스포 광장']};
+const MAPS={block:['라이벌맵'],river:['은하리'],expo:['엑스포 광장']};
 
 const PLAY=[['혼자 하기','컴퓨터와 대결'],['친구와 함께','온라인 대결'],['혼자 미션 깨기','은하리 탐험']];
 const unitN=()=>S.unit==12?'전 단원 섞기':U[S.unit].n;
