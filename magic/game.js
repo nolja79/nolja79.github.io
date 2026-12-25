@@ -342,6 +342,6 @@ let last=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-l
  else{if(mode=='fight'){for(const m of men){cool(m,dt);if(m.dead>0&&auth()){m.dead-=dt;if(m.dead<=0)revive(m)}}if(me.hp>0)stepMe(dt);for(const m of men){if(m===me||m.hp<=0)continue;if(m.bot)stepBot(m,dt);else stepPeer(m,dt)}if(G.type=='practice')stepDummies(dt);stepShots(dt);stepZones(dt);if(mode=='fight'&&G.type!='practice'){G.left-=dt;if(auth()&&G.left<=0)timeUp()}}
   if(net()&&room&&!(room.host&&mode=='count'))stepNet(dt);if(mode!='pause')stepBits(dt);view(dt);hud()}
  W.draw();W.watch(dt)};
-lobby();askView();{const c=/^#r(\d{6})$/.exec(location.hash);if(c){netView('home');$('#ncode').value=c[1];history.replaceState(null,'',location.href.split('#')[0])}}
+$('#ver').textContent='v'+VERSION;lobby();askView();{const c=/^#r(\d{6})$/.exec(location.hash);if(c){netView('home');$('#ncode').value=c[1];history.replaceState(null,'',location.href.split('#')[0])}}
 requestAnimationFrame(loop);
 })();
