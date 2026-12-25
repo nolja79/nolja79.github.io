@@ -122,7 +122,7 @@ const setup=(type,n=1,cards=[card()],my=0)=>{clean();
  lobbyMan(false);holdStaff();skills();$('#menu').hidden=true;$('#hud').hidden=false;$('#task').hidden=type!='practice';shut();document.body.classList.toggle('calm',!S.fx);
  cam.clearViewOffset();cam.fov=S.fov;W.size()};
 const resetField=()=>{closeBook();clearFx();men.forEach(place);G.left=CFG.SEG;dirT=0;hud();board()};
-const startBot=async()=>{const n=S.np,c=Array.from({length:n*2},(_,i)=>i?botCard():card());if(n==1)c[1].c=S.cls=='fire'?'ice':'fire';setup('bot',n,c);S.play++;save();const g=G;if(!S.help){resetField();mode='over';await help()}if(G===g)startRound()};
+const startBot=async()=>{const n=S.np,c=Array.from({length:n*2},(_,i)=>i?botCard():card());if(n==1)c[1].c=S.cls=='fire'?'ice':'fire';setup('bot',n,c);S.play++;save();Count.play();const g=G;if(!S.help){resetField();mode='over';await help()}if(G===g)startRound()};
 const startRound=()=>{G.round++;G.seg=0;G.ph++;tell({t:'round',ph:G.ph,r:G.round,s:G.sc});beginRound();startQuiz()};
 const beginRound=()=>{shut();resetField();mode='over';G.fresh=true};
 const count=async t=>{const g=G,ph=G.ph;mode='count';shut();lock();if(t){hudSay(t,0);await wait(900)}for(const n of[3,2,1]){if(!alive(g,ph)||mode!='count')return;hudSay(n,0);snd.tick();await wait(650);while(G===g&&mode=='pause')await wait(100)}if(!alive(g,ph)||mode!='count')return;if(auth()){tell({t:'go',ph});goFight()}};
@@ -224,7 +224,7 @@ const seatInfo=()=>seats.map(s=>!s?0:s.me?card():{n:s.card.n,c:s.card.c,r:s.card
 const sync=()=>{if(!room?.host)return;const l=seatInfo();seats.forEach((s,i)=>s?.p?.send({t:'room',s:l,i,q:Quiz.name()}));if(!G)netView('room')};
 const swap=i=>{const s=seats[i],j=seats.findIndex((x,k)=>!x&&k%2!=i%2);if(!s||j<0)return false;seats[i]=null;seats[j]=s;sync();return true};
 const resize=n=>{const l=seats.filter(Boolean);if(l.length>n*2)return;S.nn=n;save();const old=seats;seats=Array(n*2).fill(null);const left=[];old.forEach((s,i)=>{if(!s)return;if(i<n*2)seats[i]=s;else left.push(s)});for(const s of left)seats[seats.indexOf(null)]=s;sync()};
-const startNet=()=>{if(!room?.host)return;rest();const list=seats.map(s=>!s?botCard():s.me?card():{...s.card,name:undefined,b:0}),my=seats.findIndex(s=>s?.me);seats.forEach((s,i)=>s?.p?.send({t:'match',m:list,i}));setup('net',seats.length/2,list,my);seats.forEach((s,i)=>{if(s?.p)men[i].peer=s.p});S.play++;save();startRound()};
+const startNet=()=>{if(!room?.host)return;rest();const list=seats.map(s=>!s?botCard():s.me?card():{...s.card,name:undefined,b:0}),my=seats.findIndex(s=>s?.me);seats.forEach((s,i)=>s?.p?.send({t:'match',m:list,i}));setup('net',seats.length/2,list,my);seats.forEach((s,i)=>{if(s?.p)men[i].peer=s.p});S.play++;save();Count.play();startRound()};
 const hostMsg=(p,d)=>{
  if(d.t=='sw'){if(!G||mode=='end'){rest();swap(seats.findIndex(s=>s?.p===p))}return}
  const m=men.find(m=>m.peer===p);if(!G||!m||d.ph!==G.ph)return;
@@ -343,5 +343,5 @@ let last=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-l
   if(net()&&room&&!(room.host&&mode=='count'))stepNet(dt);if(mode!='pause')stepBits(dt);view(dt);hud()}
  W.draw();W.watch(dt)};
 $('#ver').textContent='v'+VERSION;lobby();askView();{const c=/^#r(\d{6})$/.exec(location.hash);if(c){netView('home');$('#ncode').value=c[1];history.replaceState(null,'',location.href.split('#')[0])}}
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);Count.visit();
 })();

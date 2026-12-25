@@ -1,5 +1,5 @@
 /* Copyright © 2026 BYTAION by GiL. All rights reserved. */
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const CFG={
  WIN:3,
  SEG:20,
