@@ -1,4 +1,4 @@
-/* 수호천사의 수학라이벌 © 2026 BYTAION. All rights reserved. */
+/* 수호천사의 수학라이벌. Copyright © 2026 BYTAION by GiL. All rights reserved. */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), P=a=>a[R(0,a.length-1)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;

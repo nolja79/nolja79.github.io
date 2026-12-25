@@ -1,4 +1,4 @@
-/* 수호천사의 수학라이벌 © 2026 BYTAION. All rights reserved. */
+/* 수호천사의 수학라이벌. Copyright © 2026 BYTAION by GiL. All rights reserved. */
 {
 const cm='cm', c2='cm²', c3='cm³';
 const box=(a,b,c)=>shape.box(a,b,c);

@@ -1,4 +1,4 @@
-/* 수호천사의 수학라이벌 © 2026 BYTAION. All rights reserved. */
+/* 수호천사의 수학라이벌. Copyright © 2026 BYTAION by GiL. All rights reserved. */
 {
 const bl='____',cap=s=>s[0].toUpperCase()+s.slice(1),uq=(a,w)=>[...new Set(w)].filter(x=>x&&x!=a);
 const B=(q,t)=>`${q}<br><b>${t}</b>`,Q=(q,a,w,h,e)=>({q,a,w:mix(uq(a,w)),h,e,same:1}),FILL='빈칸에 알맞은 말은?';

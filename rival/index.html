@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="수학라이벌">
 <meta name="author" content="BYTAION">
-<meta name="copyright" content="© 2026 BYTAION. All rights reserved.">
+<meta name="copyright" content="Copyright © 2026 BYTAION by GiL. All rights reserved.">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>수호천사의 수학라이벌</title>
@@ -199,16 +199,54 @@ body.touch.auto.stq #tF{display:grid}
 .plan .now{left:50%;top:calc(100% + 9px);transform:translateX(-50%);background:var(--red);text-align:center}.plan .up .now{top:auto;bottom:calc(100% + 9px)}.plan .now em{display:inline}.plan b{display:block;font-size:12px;color:#fff}@keyframes spot{from{width:120%;box-shadow:0 0 0 3px #fff0,0 0 22px 6px #fff0,0 0 0 1200px #070b1600}}@keyframes ping{from{opacity:1}to{opacity:0;transform:scale(1.4)}}@media(prefers-reduced-motion:reduce){.plan i,.plan i::after{animation:none}}
 @media(max-width:520px){.plan span{font-size:10px;padding:0 4px}.plan em{font-size:9px}.plan b{font-size:10px}}
 @media(max-height:480px) and (orientation:landscape){.mapd{width:min(600px,100%)!important}.mapd section{padding:6px 10px}.mapd p{margin:3px 0}.mapd .go{padding:5px 22px}.mapd .plan{width:min(100%,calc((100vh - 130px)*2.3));margin:auto}}
+
+#menu [hidden]{display:none!important}
+body #menu{display:grid;grid-template:"hd" auto "vs" minmax(84px,1fr) "home" minmax(0,max-content) "tabs" auto "made" auto/minmax(0,1fr)}
+#hd{grid-area:hd;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:6px max(10px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}#hd h1{flex:1;min-width:0;font-size:clamp(16px,4.9vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hd #back:not([hidden])~h1{font-size:0}#hd button{background:#363c49;color:#fff;padding:6px 15px}#hd #coin{margin:0;font-size:15px;padding:5px 10px;border-radius:9px}
+body #vs{grid-area:vs!important;min-height:0;position:relative}#vs p{position:absolute;left:10px;right:10px;bottom:10px;margin:0 auto;width:fit-content;background:#15181fe0;color:#fff;border-radius:10px;padding:6px 13px;font-weight:700}
+#logo,#rk{grid-area:vs;align-self:start;margin:10px 12px;z-index:1}#logo{justify-self:start;background:#fff;border-radius:10px;padding:7px 11px 6px 8px;line-height:0;box-shadow:0 2px 6px #0003}#logo svg{height:25px;width:auto;display:block}#logo:focus-visible{outline:4px solid var(--yel)}#rk{justify-self:end;background:#15181fe0;color:#fff;border-radius:10px;padding:5px 11px;font-weight:700;font-size:15px}
+#sheet.full{grid-area:vs/vs/home/home!important;padding-bottom:18px!important;min-height:0}.sub #vs,.sub #logo,.sub #rk{display:none}
+#home{grid-area:home;background:#fff;overflow-y:auto;padding:12px max(14px,calc(50vw - 320px)) 12px;display:grid;gap:9px}
+#home h2{font:900 17px/1.3 "Noto Sans KR","Malgun Gothic",sans-serif;margin:0;display:flex;align-items:center;gap:7px}#home h2 i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+#modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#modes button{min-height:58px;padding:6px 8px;border-radius:14px;line-height:1.25;font-weight:500}#modes b,#pickq b{display:block;font-weight:900;font-size:17px}#modes small,#pickq small{font-size:13px;color:#566073}#modes .on{background:var(--blue);color:#fff}#modes .on small{color:#fff}
+#pickq{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 8px 6px 14px;background:#fff;border:2px solid #c6cedb;border-radius:14px;text-align:left;line-height:1.3;font-weight:500}#pickq span{flex:1;min-width:0}#pickq em{font-style:normal;font-weight:700;background:var(--soft);border-radius:9px;padding:9px 14px}
+#lv{display:flex;align-items:center;gap:12px}#lv.no{visibility:hidden}#lv>span{font-weight:900;white-space:nowrap}
+.sg{display:flex;background:var(--soft);border-radius:12px;padding:4px}.sg button{background:none;min-height:44px;padding:4px 13px;white-space:nowrap}.sg button.on{background:var(--ink);color:#fff}#lv .sg{flex:1}#lv .sg button{flex:1;padding:4px 6px}
+#home #start{position:static;margin:0 0 6px;min-height:64px;border-radius:16px;font-size:27px;padding:8px;width:100%}
+#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:2px solid var(--soft)}#tabs button{background:none;border-radius:0;min-height:54px;padding:4px;color:#566073}#tabs .on{color:#0f63cc;font-weight:900;box-shadow:inset 0 4px 0 var(--blue)}
+#made{grid-area:made!important;padding-bottom:max(5px,env(safe-area-inset-bottom))!important}
+#dlg{position:fixed;inset:0;z-index:5;background:#0b0f18b0;display:flex;align-items:flex-end;justify-content:center}#dlg>div{background:#fff;width:min(640px,100%);max-height:88%;border-radius:22px 22px 0 0;display:flex;flex-direction:column}#dlg header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px 18px;font-size:20px}#dlg header b{font-weight:900}#dlc{overflow-y:auto;padding:2px 16px max(18px,env(safe-area-inset-bottom))}#dlb,#dls{display:grid;gap:10px}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pk button{min-height:48px;border-radius:12px;font-weight:900}.pk .on{background:var(--blue);color:#fff}#dlb h3{margin:4px 0 0;font-size:15px;color:#566073}
+.un{display:grid;gap:6px}.un button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:12px;text-align:left}.un small{font-size:14px;color:#566073;white-space:nowrap}.un .on{background:var(--ink);color:#fff}.un .on small{color:var(--yel)}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:12px}.rw>span{font-weight:700}#exit{background:#fbe0dc;color:#9c1d10}body:not(.shell) .so,body:not(.touch) .rw.tc{display:none}
+@media(max-height:740px) and (orientation:portrait){#home{padding-top:9px;padding-bottom:7px;gap:7px}#modes button,#pickq{min-height:52px}#home #start{min-height:56px;font-size:24px}#tabs button{min-height:48px}#made{font-size:11px;line-height:1.35}}
+@media(max-height:660px) and (orientation:portrait){#vs p{display:none}}
+@media(orientation:landscape){body #menu{grid-template:"hd hd" auto "vs home" minmax(0,1fr) "made made" auto/minmax(0,1fr) clamp(400px,46vw,620px)}#sheet.full{grid-area:vs/vs/home/home!important}
+ #hd{padding-right:max(14px,env(safe-area-inset-right))}#hd h1{font-size:clamp(17px,2.2vw,25px)}#tabs{grid-area:hd;justify-self:center;display:flex;background:none;border:0;z-index:1;align-self:stretch}#tabs button{color:#c9d0dc;padding:0 14px;min-height:0;white-space:nowrap}#tabs .on{color:#fff;box-shadow:inset 0 -4px 0 var(--yel)}
+ #home{align-content:center;padding:14px clamp(14px,2.4vw,40px);gap:12px}#modes button{min-height:72px}#dlg{align-items:stretch;justify-content:flex-end}#dlg>div{max-height:none;border-radius:0;width:min(600px,100%)}.pk{grid-template-columns:repeat(4,minmax(0,1fr))}.pk button{padding:6px 4px}.un{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:480px){body #menu{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr)}#hd{padding-top:3px;padding-bottom:3px}#hd button{min-height:40px}#home{align-content:space-between;padding:7px max(14px,env(safe-area-inset-right)) 7px 14px;gap:5px}#home h2{font-size:15px}#home h2 i{width:20px;height:20px;font-size:12px}#modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#modes button{min-height:50px;padding:4px 2px}#modes b{font-size:15px}#modes small{display:block;line-height:1.15}#pickq{min-height:46px;padding-block:2px}#pickq b{font-size:16px}#pickq em{padding:6px 14px}.sg button{min-height:38px}#lv .sg{padding:2px}#home #start{min-height:46px;font-size:22px;margin-bottom:4px;padding:4px}#logo{margin:8px;padding:5px 9px 4px 6px}#logo svg{height:20px}#rk{margin:8px;font-size:13px}#vs p{font-size:14px;bottom:8px}}
+@media(orientation:landscape) and (max-width:760px){#hd h1{font-size:0}#tabs{justify-self:start;margin-left:14px}#hd #back~h1{font-size:0}.sub #tabs{margin-left:84px}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="3D 경기장"></canvas>
 <div id="menu">
-  <header id="top"><h1>수호천사의 수학라이벌</h1><button data-v="duel">대결</button><button data-v="shop">상점</button><button data-v="rec">기록</button><button data-v="fix">오답 훈련</button><button id="snd"></button><span class="vw"><button data-view="land">가로</button><button data-view="port">세로</button></span><span class="wb"><button id="full" hidden>전체 화면</button><button id="exit">닫기</button></span><span id="coin"></span></header>
-  <div id="vs"></div>
-  <main id="sheet"></main>
-  <p id="turn">휴대폰을 옆으로 돌리면 더 넓게 보여요</p>
-  <footer id="made">제작 <b>BYTAION</b> · © 2026 BYTAION. All rights reserved.<span id="cnt" hidden></span></footer>
+  <header id="hd"><button id="back" data-v="duel" hidden>뒤로</button><h1>수호천사의 수학라이벌</h1><span id="coin"></span><button id="set">설정</button></header>
+  <div id="vs"></div><a id="logo" href="https://nolja79.github.io/" target="_top" aria-label="BYTAION 홈페이지로 가기"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 338 80"><g transform="scale(.367) translate(-198 -19)"><path fill="#6f97e0" d="M200 47 275 112 301 210z"/><path fill="#0a4cc0" d="M414 21 288 115 315 235z"/><path fill="#1ba8e6" d="M414 132 331 179 375 235z"/></g><svg x="96" y="23.5" width="241" height="33" viewBox="0 0 241 33"><g fill="none" stroke="#0a4cc0" stroke-miterlimit="10"><path stroke-width="6" d="M3.0 3.0H22.75a6.75 6.75 0 0 1 0 13.5H3.0M22.75 16.5a6.75 6.75 0 0 1 0 13.5H3.0V0M36-1 53 18 70-1M53 17V33"/><path stroke-width="6" d="M73 3.0h31M88.5 3.0V33M102.5 36 122 1.5 141.5 36M150 0V33"/><rect stroke-width="6" x="162.5" y="3.0" width="37" height="27" rx="13.5"/><path stroke-width="6" d="M212.0 33V5L238.0 28V0"/></g></svg></svg></a><span id="rk"></span>
+  <main id="sheet" class="full" hidden></main><section id="home"></section>
+  <nav id="tabs"><button data-v="duel">게임</button><button data-v="shop">상점</button><button data-v="rec">기록</button><button data-v="fix">오답 훈련</button></nav>
+  <div id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlh"><header><b id="dlh"></b><button id="dlx">닫기</button></header><div id="dlc"><div id="dlb"></div><div id="dls">
+   <div class="rw"><span>소리</span><div class="sg"><button data-snd="1">켜기</button><button data-snd="0">끄기</button></div></div>
+   <div class="rw so"><span>화면 방향</span><div class="sg"><button data-view="port">세로</button><button data-view="land">가로</button></div></div>
+   <div class="rw"><span>경기 장소</span><div class="sg"><button data-map="river">은하리</button><button data-map="block">단원 경기장</button></div></div>
+   <div class="rw tc"><span>발사</span><div class="sg"><button data-ctl="btn">버튼</button><button data-ctl="auto">자동</button></div></div>
+   <div class="rw tc"><span>둘러보기 속도</span><div class="sg"><button data-sens="0">느리게</button><button data-sens="1">보통</button><button data-sens="2">빠르게</button></div></div>
+   <div class="rw tc" id="rvib"><span>맞으면 진동</span><div class="sg"><button data-vib="1">켜기</button><button data-vib="0">끄기</button></div></div>
+   <div class="rw"><span>화면 크기</span><button id="full">전체 화면</button></div>
+   <div class="rw"><span>친구에게 알리기</span><button id="share">주소 보내기</button></div>
+   <div class="rw"><span>게임 끝내기</span><button id="exit">닫기</button></div>
+  </div></div></div></div>
+  <footer id="made">Copyright © 2026 BYTAION by GiL. All rights reserved.<span id="cnt" hidden></span></footer>
 </div>
 <div id="hud" hidden>
   <div id="scope"></div><div id="hurt"></div>

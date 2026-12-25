@@ -1,4 +1,4 @@
-/* 수호천사의 수학라이벌 © 2026 BYTAION. All rights reserved. */
+/* 수호천사의 수학라이벌. Copyright © 2026 BYTAION by GiL. All rights reserved. */
 {
 const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -30,7 +30,7 @@ const RANK=[[0,'브론즈'],[100,'실버'],[250,'골드'],[450,'플래티넘'],[
 const RV=[['계산왕 번개','#f0402f','#3a2417',0,'#5ab6f7','#79c267','#f4a340','#e8e4d8'],['배수 헌터','#7b3fc4','#e8c23a',1,'#ffb37a','#d98b56','#a4472f','#f2d29b'],['규칙 닌자','#22252e','#22252e',2,'#b79cf0','#8f7bd6','#4e3aa0','#f3a8cf'],['조각 마스터','#e0559a','#7a3b1e',1,'#7ee0dc','#4fb3a8','#f2f2ee','#ee6f8e'],['합체 보이','#f28a1a','#1d1d1d',0,'#ffe08a','#e2b04a','#3f6fd8','#fff4d2'],['넓이 건축가','#ffce1f','#ffce1f',3,'#8ec9ff','#9aa3b2','#ffb01f','#5d6675'],['어림 스나이퍼','#3f7a4a','#c96a2b',2,'#a9dcff','#bfd6e6','#6fb4e0','#ffffff'],['곱셈 버서커','#c22a4b','#f4f4f4',0,'#ff9f8f','#b8546a','#5c1f3d','#ffd0b8'],['거울 쌍둥이','#1ba7a0','#2a2a6a',1,'#b8f0c0','#5fae5a','#2f7a46','#f5f0a0'],['소수점 해커','#15181f','#36e07c',2,'#59d0d8','#2c8c98','#0f4d5e','#ffa94d'],['큐브 골렘','#8b6b4a','#6b6f78',3,'#f6d6a0','#c99c62','#7d5233','#69b56a'],['확률 도박사','#f2f4f8','#b8232f',3,'#ff9ea0','#7a4aa8','#3c2169','#f2dc4b'],['은하 챔피언','#111318','#ffd21f',3,'#4a2a78','#3b3f58','#f0402f','#ffd21f']];
 
 const KEY='math-rival-5';
-const S={tour:{},coin:0,rp:0,star:{},stat:{},wrong:[],gun:'blaster',guns:['blaster'],shirt:'blue',shirts:['blue'],hair:'brown',hairs:['brown'],unit:0,diff:0,map:'river',mute:false,seen2:false,seen:[],nick:null,fire:'btn',tn:2,vib:true,sens:1,seen3:false,pack:PACKS[0].id,pk:{}};
+const S={tour:{},coin:0,rp:0,star:{},stat:{},wrong:[],gun:'blaster',guns:['blaster'],shirt:'blue',shirts:['blue'],hair:'brown',hairs:['brown'],unit:0,diff:0,map:'river',mute:false,seen2:false,seen:[],nick:null,fire:'btn',tn:2,vib:true,sens:1,seen3:false,play:0,pack:PACKS[0].id,pk:{}};
 const load=d=>{if(d)for(const k in S)if(k in d)S[k]=d[k]};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -521,7 +521,8 @@ const stepBot=dt=>{const D=M.D||DIFF[S.diff],ice=M.item=='ice'?.5:1,dx=me.x-bot.
 let frame=0;
 const step=dt=>{clock+=dt;if(FN&&mode=='final')return finStep(dt);
  const rv=S.map=='river';R3.shadowMap.autoUpdate=!rv;if(rv&&frame++%3==0)R3.shadowMap.needsUpdate=true;
- if(mode=='menu'){mine.visible=foe.visible=true;vm.visible=false;const low=innerHeight<=480&&innerWidth>innerHeight,n=low?.8:innerWidth/innerHeight<1?.85:1.25;if(low)cam.setViewOffset(innerWidth,innerHeight,innerWidth*.285,-innerHeight*.04,innerWidth,innerHeight);mine.position.set(-n,BASE,14.6);foe.position.set(n,BASE,14.6);mine.rotation.y=.28+Math.sin(clock)*.06;foe.rotation.y=-.28+Math.sin(clock+1)*.06;pose(mine,clock,0,false);pose(foe,clock,0,false);cam.position.set(Math.sin(clock*.3)*.25,1.55+BASE,SHIRT[S.shirt][3]?20.4:19.3);cam.lookAt(0,(innerWidth<821?.35:.4)+(SHIRT[S.shirt][3]?.25:0)+BASE,14.6);cam.fov=60}
+ menuCast();if(mode!='menu'&&cam.view?.enabled){cam.clearViewOffset();cam.aspect=innerWidth/innerHeight}
+ if(mode=='menu')menuStep();
  else{
   if(cam.view)cam.view=null;
   if(T&&M?.team)tStep(dt);else if(M?.story&&mode=='fight'){stepMe(dt);if(mode=='fight')stStep(dt)}else if(mode=='fight'){stepMe(dt);if(mode=='fight')(N?stepPeer:stepBot)(dt);stepShots(dt);if(mode=='fight')stepLoot(dt);if(mode=='fight'){const t=Math.ceil(M.time);if(N)M.time=Math.max(0,(M.end-performance.now())/1000);else M.time-=dt;if(M.time<=0&&!N)timeUp();else if(Math.ceil(M.time)!=t)hud()}}
@@ -536,13 +537,28 @@ const size=()=>{R3.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/i
 
 const stars=n=>n?['쉬움','보통','어려움'][n-1]+' 승리':'도전 전';
 const V={
-duel:()=>`<div class="line packs">${PACKS.length>1?`<span class="lab">문제팩</span>${PACKS.map(p=>`<button data-pack="${p.id}" class="${S.pack==p.id?'on':''}">${p.n}</button>`).join('')}`:''}<span class="two"><button data-v="tour" class="adv">혼자 하는 은하리 탐험</button><button id="gonet">온라인 1:1</button><button id="goteam">팀전 2:2~5:5</button><button id="share">친구에게 알리기</button></span></div><div id="units">${U.map((u,i)=>`<button data-u="${i}" class="${S.unit==i?'on':''}">${pack().half?(i<pack().half?'1학기':'2학기')+' · ':''}${u.n}<small>${stars(S.star[i])}</small></button>`).join('')}</div><div class="line"><button data-u="12" class="${S.unit==12?'on':''}">전 단원 챔피언전${S.star[12]?' · '+stars(S.star[12]):''}</button><span class="lab">맵</span><button data-map="river" class="${S.map=='river'?'on':''}">은하리 (10곳 랜덤)</button><button data-map="block" class="${S.map=='block'?'on':''}">단원 경기장</button><span class="lab">라이벌</span>${DIFF.map((d,i)=>`<button data-d="${i}" class="${S.diff==i?'on':''}">${d.n}</button>`).join('')}<button class="go" id="start">대결 시작</button></div>${CB}`,
 shop:()=>`<h2>상점</h2><p class="lab">문제를 맞히고 대결에서 이기면 코인을 받아요.</p><div class="list">${Object.entries(GUNS).map(([k,g])=>`<div class="it">${sw(g.col)}<div><strong>${g.n}</strong><p>${g.t}<br>공격력 ${g.dmg}${g.pel?' × '+g.pel:''} · 탄약 ${g.ammo*2}발로 시작</p></div>${S.guns.includes(k)?`<button class="use" data-buy="${k}" ${S.gun==k?'disabled':''}>${S.gun==k?'사용 중':'선택'}</button>`:`<button data-buy="${k}" ${S.coin<g.p?'disabled':''}>${g.p} 코인</button>`}</div>`).join('')}</div><h2>특별 복장</h2><p class="lab">마법사 망토, 뾰족모자, 동그란 안경, 줄무늬 목도리가 한 벌이에요.</p><div class="list">${wear(1)}</div><h2>셔츠</h2><div class="list">${wear(0)}</div><h2>머리카락</h2><div class="list">${Object.entries(HAIR).map(([k,[n,c]])=>`<div class="it">${sw(c)}<div><strong>${n}</strong></div>${S.hairs.includes(k)?`<button class="use" data-hair="${k}" ${S.hair==k?'disabled':''}>${S.hair==k?'사용 중':'선택'}</button>`:`<button data-hair="${k}" ${S.coin<40?'disabled':''}>40 코인</button>`}</div>`).join('')}</div>`,
 rec:()=>{const t=Object.values(S.stat).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);return`<h2>${rank()} · ${S.rp}점${PACKS.length>1?' · '+pack().n:''}</h2><p class="lab">${t[1]?`지금까지 ${t[1]}문제 중 ${t[0]}문제를 맞혔어요.`:'아직 푼 문제가 없어요. 첫 대결을 시작해 보세요.'}</p>${U.map((u,i)=>{const[a,b]=S.stat[i]||[0,0];return`<div class="rec"><strong>${u.n}</strong><span class="bar"><i style="width:${b?a/b*100:0}%"></i></span><span>${b?`${a}/${b} (${Math.round(a/b*100)}%)`:'아직 안 함'}</span></div>`}).join('')}<p><button id="reset">기록 모두 지우기</button></p>`},
 fix:()=>`<h2>오답 훈련</h2><p>${S.wrong.length?`틀렸던 문제 ${S.wrong.length}개가 남아 있어요. 다시 맞히면 문제가 사라지고 코인 5개를 받아요.`:'틀린 문제가 없어요. 대결에서 틀린 문제가 여기에 모여요.'}</p><button class="go" id="train" ${S.wrong.length?'':'disabled'}>훈련 시작</button>`};
 const sw=c=>`<canvas class="sw" width="34" height="34" data-c="${c}"></canvas>`;
 const wear=f=>Object.entries(SHIRT).filter(e=>!!e[1][3]==!!f).map(([k,[n,c,p=40]])=>`<div class="it">${sw(c)}<div><strong>${n}</strong></div>${S.shirts.includes(k)?`<button class="use" data-shirt="${k}" ${S.shirt==k?'disabled':''}>${S.shirt==k?'입는 중':'입기'}</button>`:`<button data-shirt="${k}" ${S.coin<p?'disabled':''}>${p} 코인</button>`}</div>`).join('');
-const show=(v=view)=>{if(N&&!M&&v!='net')netClose();if(T&&!M&&v!='team')tClose();view=v;$('#sheet').innerHTML=V[v]();document.querySelectorAll('canvas.sw').forEach(e=>{const x=e.getContext('2d');x.fillStyle=e.dataset.c;x.fillRect(0,0,34,34)});$('#sheet').classList.toggle('full',v!='duel');$('#vs').hidden=v!='duel';$('#vs').innerHTML=`<div class="me"><strong>나</strong>${rank()}</div><div class="you"><strong>${rvn()}</strong>${DIFF[S.diff].n}</div>`;$('#coin').textContent=S.coin+' 코인';$('#snd').textContent=S.mute?'소리 켜기':'소리 끄기';document.querySelectorAll('#top [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));markCtl()};
+const PLAY=[['라이벌 대결','컴퓨터와 1:1','대결 시작'],['은하리 탐험','혼자 미션 깨기','탐험 시작'],['친구와 1:1','온라인','친구랑 하기'],['팀전','2:2부터 5:5까지','팀전 하기']];
+const unitN=()=>S.unit==12?'전 단원 섞기':U[S.unit].n;
+V.duel=()=>{const seg=(k,a,s)=>`<div class="sg">${a.map(([v,n])=>`<button data-${k}="${v}" class="${v==s?'on':''}">${n}</button>`).join('')}</div>`;return`<h2><i>1</i>어떻게 놀까?</h2><div id="modes">${PLAY.map((p,i)=>`<button id="pl${i}" data-play="${i}" aria-pressed="${S.play==i}" class="${S.play==i?'on':''}"><b>${p[0]}</b><small>${p[1]}</small></button>`).join('')}</div><h2><i>2</i>어떤 문제로 할까?</h2><button id="pickq"><span><small>${pack().n}</small><b>${unitN()}</b></span><em>바꾸기</em></button><div id="lv"${S.play==1||S.play==2?' class="no"':''}>${S.play==3?'<span>인원</span>'+seg('tn',[2,3,4,5].map(n=>[n,n+':'+n]),S.tn):'<span>라이벌 실력</span>'+seg('d',DIFF.map((d,i)=>[i,d.n]),S.diff)}</div><button class="go" id="start">${PLAY[S.play][2]}</button>`};
+const quizList=()=>{const P=pack(),b=i=>`<button data-u="${i}" class="${S.unit==i?'on':''}">${i==12?'전 단원 섞기':U[i].n}<small>${i==12&&!S.star[12]?'챔피언전':stars(S.star[i])}</small></button>`,L=(a,z)=>`<div class="un">${U.slice(a,z).map((_,i)=>b(a+i)).join('')}</div>`;return`<div class="pk">${PACKS.map(p=>`<button data-pack="${p.id}" class="${S.pack==p.id?'on':''}">${p.n}</button>`).join('')}</div><div class="un">${b(12)}</div>${P.half?`<h3>1학기</h3>${L(0,P.half)}<h3>2학기</h3>${L(P.half)}`:L(0)}`};
+let dlgK='',dlgB='';
+const dlgMark=()=>{if(dlgK=='quiz')$('#dlb').innerHTML=quizList();const on=(q,f)=>document.querySelectorAll('#dls '+q).forEach(b=>b.classList.toggle('on',f(b.dataset)));on('[data-snd]',d=>(d.snd=='0')==S.mute);on('[data-map]',d=>d.map==S.map);markCtl();markView();fsMark()};
+const dlgOpen=(k,from)=>{dlgK=k;dlgB=from;$('#dlh').textContent=k=='quiz'?'어떤 문제로 할까?':'설정';$('#dlb').hidden=k!='quiz';$('#dls').hidden=k=='quiz';$('#rvib').hidden=!navigator.vibrate;$('#dlg').hidden=false;dlgMark();$('#dlx').focus({preventScroll:true});$('#dlc').scrollTop=0};
+const dlgShut=()=>{if($('#dlg').hidden)return;$('#dlg').hidden=true;dlgK='';$('#'+dlgB)?.focus({preventScroll:true})};
+let mx=null;
+const menuCast=()=>{if(!mx){mx=[];for(const[p,c,h,st,an,gun,x,z,ry]of[[2,'#23a455','#22252e',1,0,'xbow',.85,0,-.28],[3,'#1479f0','#22252e',1,0,'burst',-1.45,-.75,.4],[3,'#1479f0','#e8c23a',0,0,'rpg',-2.1,-1.5,.45],[3,'#f0402f','#2a1a12',0,1,'rpg',.62,0,-.3],[3,'#f0402f','#5b3418',1,1,'burst',1.45,-.75,-.4],[3,'#f0402f','#e8c23a',3,1,'xbow',2.1,-1.5,-.45]]){const g=avatar(c,h,st,an,gun);g.pl=p;g.at=[x,z,ry];g.visible=false;scene.add(g);mx.push(g)}}const m=mode=='menu';for(const g of mx)g.visible=m&&g.pl==S.play};
+const menuStep=()=>{const p=S.play,Z=14.6,r=$('#vs').getBoundingClientRect(),suit=SHIRT[S.shirt][3]?.55:0;mine.visible=true;foe.visible=p==0;vm.visible=false;
+ mine.position.set([-.85,0,-.85,-.62][p],BASE,Z);mine.rotation.y=[.28,.12,.28,.3][p]+Math.sin(clock)*.06;foe.position.set(.85,BASE,Z);foe.rotation.y=-.28+Math.sin(clock+1)*.06;pose(mine,clock,0,false);pose(foe,clock,0,false);
+ const wave=g=>{g.arms[0].rotation.x=-2.7;g.arms[0].rotation.z=.25+Math.sin(clock*5)*.22};mine.arms[0].rotation.z=0;if(p==1||p==2)wave(mine);
+ mx.forEach((g,i)=>{if(!g.visible)return;g.position.set(g.at[0],BASE,Z+g.at[1]);g.rotation.y=g.at[2]+Math.sin(clock+i)*.05;pose(g,clock+i,0,false);if(p==2)wave(g)});
+ if(r.width>9&&r.height>9){const a=r.width/r.height,t=Math.min(.45,54/r.height),b=r.height<150?1.05:2.5+suit,h=Math.max(b/(1-t),[3.2,2,3.4,4.9][p]/a),D=5;cam.setViewOffset(r.width,r.height,-r.left,-r.top,innerWidth,innerHeight);cam.fov=Math.atan(h/2/D)*360/Math.PI;const y=2.32+suit+t*h+Math.max(0,h*(1-t)-b)*.4-h/2+BASE;cam.position.set(Math.sin(clock*.3)*.2,y+.25,Z+D);cam.lookAt(0,y,Z)}};
+
+const show=(v=view)=>{if(N&&!M&&v!='net')netClose();if(T&&!M&&v!='team')tClose();const hm=v=='duel';if(view!=v)dlgShut();view=v;$('#home').hidden=!hm;$('#sheet').hidden=hm;$('#sheet').innerHTML=$('#home').innerHTML='';$(hm?'#home':'#sheet').innerHTML=V[v]();document.querySelectorAll('canvas.sw').forEach(e=>{const x=e.getContext('2d');x.fillStyle=e.dataset.c;x.fillRect(0,0,34,34)});$('#sheet').classList.toggle('full',v!='duel');$('#menu').classList.toggle('sub',!hm);$('#vs').innerHTML=`<p>${['라이벌: '+rvn(),'101동부터 미션을 깨요','방 번호로 친구와 만나요','친구들과 편을 나눠 겨뤄요'][S.play]}</p>`;$('#rk').textContent=rank()+' · '+S.rp+'점';$('#coin').textContent=S.coin+' 코인';$('#back').hidden=!/^(tour|net|team)$/.test(v);document.querySelectorAll('#tabs button').forEach(b=>{const o=b.dataset.v==v||b.dataset.v=='duel'&&!$('#back').hidden;b.classList.toggle('on',o);b.setAttribute('aria-current',o?'page':'false')});if(!$('#dlg').hidden)dlgMark();markCtl()};
 const isT=()=>document.body.classList.contains('touch');
 const TOUR=[
  {n:'첫걸음',i:'수정',g:'빛나는 수정까지 걸어가요',t:'빛기둥이 솟은 <b>수정 3개</b>를 찾아가요. 수정에 닿으면 문제가 나와요. 맞히면 내 거예요!',k:()=>isT()?'왼쪽 아래를 누르고 밀면 걷고, 빈 화면을 밀면 둘러봐요.':'W A S D로 걷고, 마우스로 둘러봐요.'},
@@ -1065,12 +1081,13 @@ const openShare=score=>{$('#shr')?.remove();const tc=document.body.classList.con
 const train=async()=>{for(const q of mix(S.wrong)){const ok=await askQ(q,{head:'오답 훈련: '+U[q.ui].n,fix:true});if(ok==null)break;if(ok){S.wrong=S.wrong.filter(w=>w!==q);S.coin+=5;save()}}show('fix')};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.play){S.play=+d.play;save();show();$('#pl'+S.play)?.focus({preventScroll:true})}else if(d.snd){S.mute=d.snd=='0';save();dlgMark();if(!S.mute)snd.jump()}else if(b.id=='set')dlgOpen('set','set');else if(b.id=='pickq')dlgOpen('quiz','pickq');else if(b.id=='dlx')dlgShut();else
  if(d.view){setView(d.view);if(b.closest('.pickv')){wide();$('#ov').hidden=true;$('#ov').innerHTML=''}}
  else if(d.ctl){S.fire=d.ctl;touch.fire=false;save();markCtl()}else if(d.vib){S.vib=!!+d.vib;save();markCtl();buzz(70)}else if(d.sens){S.sens=+d.sens;save();markCtl()}
  else if(/^(goteam|tm[a-z]+)$/.test(b.id))tmClick(b);else if(d.tn){S.tn=+d.tn;save();show()}
  else if(d.tour)tourGo(+d.tour);
  else if(d.v)show(d.v);
- else if(d.pack){usePack(d.pack);setUnit(S.unit);save();rmSay()}else if(d.ru){setUnit((S.unit+ +d.ru+13)%13);save();rmSay()}else if(d.u){setUnit(+d.u);save();show()}else if(d.d){S.diff=+d.d;save();show()}else if(d.map){S.map=d.map;setUnit(S.unit);save();show()}
+ else if(d.pack){usePack(d.pack);setUnit(S.unit);save();rmSay()}else if(d.ru){setUnit((S.unit+ +d.ru+13)%13);save();rmSay()}else if(d.u){setUnit(+d.u);save();show();dlgShut()}else if(d.d){S.diff=+d.d;save();show()}else if(d.map){S.map=d.map;setUnit(S.unit);save();show()}
  else if(d.gun){const f=M.ammo/GUNS[gunNow()].ammo||0;if(S.guns.includes(d.gun)){S.gun=d.gun;M.gun=null}else M.gun=d.gun;M.ammo=Math.round(f*GUNS[gunNow()].ammo);save();document.querySelectorAll('[data-gun]').forEach(x=>x.classList.toggle('on',x==b))}
  else if(d.n){const e=$('#ncode');e.value=d.n=='x'?e.value.slice(0,-1):(e.value+d.n).replace(/\D/g,'').slice(0,6)}
  else if(d.a)QK?.ans(+d.a);
@@ -1080,14 +1097,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.shirt){if(!S.shirts.includes(d.shirt)){S.coin-=SHIRT[d.shirt][2]||40;S.shirts.push(d.shirt);snd.win()}S.shirt=d.shirt;save();actors();show()}
  else if(/^(gonet|n(nick|make|join|cancel|copy|again))$/.test(b.id))netClick(b.id);
  else switch(b.id){
-  case'snd':S.mute=!S.mute;save();show();break;case'start':wide();startMatch();break;case'train':train();break;
+  case'snd':S.mute=!S.mute;save();show();break;case'start':[()=>{wide();startMatch()},()=>show('tour'),()=>netClick('gonet'),()=>tmClick({id:'goteam'})][S.play]();break;case'train':train();break;
   case'ready':M.ready();break;case'got':QK?.got();break;case'hint':QK?.hint();break;case'stop':QK?.stop();break;
-  case'share':openShare(d.t);break;case'full':fsFlip();break;case'exit':bye();break;case'stay':$('#ov').hidden=true;$('#ov').innerHTML='';show();break;
+  case'share':dlgShut();openShare(d.t);break;case'full':fsFlip();break;case'exit':dlgShut();bye();break;case'stay':$('#ov').hidden=true;$('#ov').innerHTML='';show();break;
   case'again':$('#ov').hidden=true;startMatch();break;
   case'resume':$('#ov').hidden=true;if(N||T?.net){lock();break}mode='count';lock();{const m=M;say('준비!',600);wait(600).then(()=>{if(M===m&&mode=='count')enter()})}break;
   case'quit':if(mode!='quiz'&&mode!='final'||b.dataset.s)leave();else{b.dataset.s=1;b.textContent='정말 그만할까? 한 번 더'}break;
   case'reset':if(b.dataset.s){Object.assign(S,{tour:{},coin:0,rp:0,star:{},stat:{},wrong:[],pk:{},gun:'blaster',guns:['blaster'],shirt:'blue',shirts:['blue'],hair:'brown',hairs:['brown']});save();actors();show()}else{b.dataset.s=1;b.textContent='코인과 무기도 사라져요. 한 번 더 누르면 지워요'}}
 });
+$('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')dlgShut()});addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#dlg').hidden&&!$('#shr'))dlgShut()});
 addEventListener('keydown',e=>{if(e.ctrlKey&&mode!='fight'||e.altKey||e.metaKey)return;
  if(QK&&/^(Digit|Numpad)[1-4]$/.test(e.code)){if(!e.repeat)QK.ans(+e.code.slice(-1)-1);return}
  if(FN&&/^(Digit|Numpad)[1-4]$/.test(e.code)){if(!e.repeat)finPick(+e.code.slice(-1)-1);return}
@@ -1112,11 +1130,11 @@ const shell=window!==parent&&/[?&]in=1/.test(location.search),VK='math-rival-vie
 const PH=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="${k?8:28}" y="${k?28:8}" width="${k?84:44}" height="${k?44:84}" rx="8" fill="#15181f"/><rect x="${k?17:33}" y="${k?33:17}" width="${k?66:34}" height="${k?34:66}" fill="#8ed0ff"/></svg>`;
 const setView=v=>{viewSet=v;try{localStorage.setItem(VK,v)}catch(e){}markView();parent.postMessage({mrView:v},'*')};
 const markView=()=>document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view==viewSet));
-const askView=()=>{if(!shell||viewSet)return;$('#ov').hidden=false;$('#ov').innerHTML=`<div role="dialog" aria-modal="true" class="center"><header class="big">휴대폰을 어떻게 들고 할까요?</header><section><div class="pickv"><button data-view="land">${PH(1)}<strong>가로</strong><span>넓게 보여요</span></button><button data-view="port">${PH(0)}<strong>세로</strong><span>평소처럼 들어요</span></button></div><p>나중에 화면 위쪽에서 언제든 바꿀 수 있어요.</p></section></div>`};
+const askView=()=>{if(!shell||viewSet)return;$('#ov').hidden=false;$('#ov').innerHTML=`<div role="dialog" aria-modal="true" class="center"><header class="big">휴대폰을 어떻게 들고 할까요?</header><section><div class="pickv"><button data-view="land">${PH(1)}<strong>가로</strong><span>넓게 보여요</span></button><button data-view="port">${PH(0)}<strong>세로</strong><span>평소처럼 들어요</span></button></div><p>나중에 “설정”에서 언제든 바꿀 수 있어요.</p></section></div>`};
 if(shell){document.body.classList.add('shell');markView()}
 const fsDoc=()=>{try{return shell?parent.document:document}catch(e){return document}};
 const fsCan=()=>{const d=fsDoc();return!!(d.fullscreenEnabled&&d.documentElement.requestFullscreen)};
-const fsMark=()=>{const b=$('#full');b.hidden=!fsCan();b.textContent=fsDoc().fullscreenElement?'작은 화면':'전체 화면'};
+const fsMark=()=>{const b=$('#full');b.parentNode.hidden=!fsCan();b.textContent=fsDoc().fullscreenElement?'작은 화면':'전체 화면'};
 const fsFlip=async()=>{const d=fsDoc();if(d.fullscreenElement)d.exitFullscreen().catch(()=>{});else if(shell||document.body.classList.contains('touch'))wide();else document.documentElement.requestFullscreen().catch(()=>{})};
 const bye=()=>{save();const d=fsDoc(),w=d.defaultView||window;if(d.fullscreenElement)d.exitFullscreen().catch(()=>{});if(N)netClose();if(T)tClose();if(/KAKAOTALK/i.test(navigator.userAgent))w.location.href=/Android/i.test(navigator.userAgent)?'kakaotalk://inappbrowser/close':'kakaoweb://closeBrowser';try{w.close()}catch(e){}
  $('#ov').hidden=false;$('#ov').innerHTML='<div role="dialog" aria-modal="true" class="center"><header class="big">게임을 마쳤어요!</header><section><p>모은 코인과 기록은 저장했어요.<br>이제 이 화면(탭)을 닫아도 돼요.</p><div class="line"><button class="go" id="stay">다시 하기</button></div></section></div>'};

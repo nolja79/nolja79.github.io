@@ -1,4 +1,4 @@
-/* 수호천사의 수학라이벌 © 2026 BYTAION. All rights reserved. */
+/* 수호천사의 수학라이벌. Copyright © 2026 BYTAION by GiL. All rights reserved. */
 {
 const W=s=>s.trim().split(/\s*;\s*/).filter(Boolean).map(x=>{const[e,k,p]=x.split('|');return{e,k,p}});
 const NAT=W(`dog|개|🐶;cat|고양이|🐱;rabbit|토끼|🐰;horse|말|🐴;cow|소|🐮;pig|돼지|🐷;sheep|양|🐑;goat|염소|🐐;chicken|닭|🐔;duck|오리|🦆;bear|곰|🐻;tiger|호랑이|🐯;lion|사자|🦁;monkey|원숭이|🐵;elephant|코끼리|🐘;giraffe|기린|🦒;zebra|얼룩말|🦓;fox|여우|🦊;wolf|늑대|🐺;frog|개구리|🐸;snake|뱀|🐍;turtle|거북|🐢;fish|물고기;whale|고래|🐳;dolphin|돌고래|🐬;shark|상어|🦈;bird|새;eagle|독수리|🦅;owl|부엉이|🦉;penguin|펭귄|🐧;butterfly|나비|🦋;bee|벌|🐝;ant|개미|🐜;spider|거미|🕷️;flower|꽃|🌸;tree|나무|🌳;mountain|산|⛰️;moon|달|🌙;sun|해|☀️;star|별|⭐;cloud|구름|☁️;rainbow|무지개|🌈;river|강;sea|바다;forest|숲;wind|바람`);
