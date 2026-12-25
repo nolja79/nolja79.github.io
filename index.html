@@ -2,32 +2,54 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="BYTAION">
-<title>BYTAION 작품 모음</title>
-<meta name="description" content="BYTAION이 만든 게임과 프로그램 모음">
-<meta property="og:title" content="BYTAION 작품 모음"><meta property="og:description" content="BYTAION이 만든 게임과 프로그램 모음">
+<meta name="theme-color" content="#8fc3ea">
+<title>BYTAION</title>
+<meta name="description" content="BYTAION이 만든 게임. 설치 없이 바로 할 수 있어요.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://nolja79.github.io/">
+<meta property="og:title" content="BYTAION"><meta property="og:description" content="BYTAION이 만든 게임. 설치 없이 바로 할 수 있어요.">
+<meta property="og:image" content="https://nolja79.github.io/img/wide.jpg"><meta name="twitter:card" content="summary_large_image">
 <script>/* 예전 초대 주소는 게임으로 바로 보낸다 */
 const c=/[?&#]r=?(\d{6})/.exec(location.search+location.hash);if(c)location.replace('rival/?r='+c[1]);</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#58b4f5;color:#15181f;font:500 17px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
-h1,h2{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0}
-header{background:#15181f;color:#fff;padding:16px 20px}h1{font-size:28px;max-width:1000px;margin:auto}
-main{flex:1;width:100%;max-width:1040px;margin:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px;align-content:start}
-main a{background:#fff;color:inherit;text-decoration:none;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-main a:focus-visible{outline:4px solid #ffd21f}main a:hover b{background:#d93525}
-img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}
-main div{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}h2{font-size:25px}p{margin:0;flex:1}
-b{background:#f0402f;color:#fff;border-radius:8px;text-align:center;padding:10px;font-size:19px;margin-top:6px}
-footer{background:#15181f;color:#cfd6e2;text-align:center;font-size:13px;padding:8px}
+:root{--ink:#12151c;--pad:max(clamp(20px,4.5vw,72px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:#fff;font:500 17px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p{margin:0}img{display:block;width:100%;height:100%;object-fit:cover}
+.logo{position:absolute;z-index:2;top:clamp(16px,2.4vw,32px);left:var(--pad);padding:11px 16px 12px;border-radius:12px;background:var(--ink);font-size:22px;font-weight:900;line-height:1;letter-spacing:-.02em}
+.game{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1100px;display:flex;align-items:flex-end;overflow:hidden}
+.game picture{position:absolute;inset:0}.game img{object-position:85% 40%}
+.game::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#12151c00,#12151ccc 62%,var(--ink))}
+.txt{position:relative;z-index:1;width:100%;padding:0 var(--pad) clamp(28px,5vh,64px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 40px}
+h2{font-size:clamp(40px,6.4vw,96px);font-weight:900;line-height:1.05;letter-spacing:-.045em}
+.txt p{font-size:clamp(17px,1.5vw,21px);margin-top:12px}
+.go{flex:none;display:grid;place-items:center;min-height:64px;padding:0 44px;border-radius:99px;background:#ffd91f;color:var(--ink);font-size:21px;font-weight:900;text-decoration:none;transition:transform .15s}
+.go:hover{transform:scale(1.04)}.go:active{transform:scale(.97)}.go:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.ways{padding:clamp(28px,4vw,56px) var(--pad) clamp(48px,6vw,96px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,32px)}
+.ways img{aspect-ratio:8/5;height:auto;border-radius:20px}
+h3{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.2;margin:18px 0 6px}.ways p{color:#c3cad6}
+footer{padding:0 var(--pad) 32px;color:#99a2b2;font-size:14px}
+@media(max-width:760px){.txt{display:block}.game img{object-position:50% 40%}.go{margin-top:22px}h2 span{display:block}.ways{grid-template-columns:minmax(0,1fr);gap:36px}}
+@media(max-height:480px){.game{min-height:320px}h2{font-size:38px}.go{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.go{transition:none}}
 </style>
 </head>
 <body>
-<header><h1>BYTAION 작품 모음</h1></header>
+<h1 class="logo">BYTAION</h1>
 <main>
-<!-- 새 작품은 폴더를 하나 만들어 올리고, 아래 <a> 한 덩어리를 복사해 주소, 그림, 이름을 바꾼다 -->
-<a href="rival/"><img src="rival/share.jpg" alt=""><div><h2>수호천사의 수학라이벌</h2><p>3D 대결도 하고 수학, 영어 문제도 푸는 게임</p><b>게임하기</b></div></a>
+<!-- 새 게임은 폴더를 하나 만들어 올리고, 아래 section 한 덩어리를 복사해 주소, 그림, 이름을 바꾼다 -->
+<section class="game">
+<picture><source media="(max-aspect-ratio:4/5)" srcset="img/tall.jpg"><img src="img/wide.jpg" alt="활, 석궁, 로켓포를 든 블록 캐릭터 세 명이 아파트 단지에서 겨루는 모습"></picture>
+<div class="txt"><div><h2><span>수호천사의</span> <span>수학라이벌</span></h2><p>3D로 대결하고, 수학과 영어 문제를 풀어요. 설치 없이 바로!</p></div><a class="go" href="rival/">게임하기</a></div>
+</section>
+<div class="ways">
+<div><img src="img/battle.jpg" alt="" loading="lazy"><h3>친구와 온라인 대결</h3><p>1:1부터 5:5 팀전까지. 모두 같은 문제를 풀어요.</p></div>
+<div><img src="img/town.jpg" alt="" loading="lazy"><h3>혼자 하는 은하리 탐험</h3><p>101동부터 108동까지 미션을 하나씩 깨요.</p></div>
+<div><img src="img/stairs.jpg" alt="" loading="lazy"><h3>34층 계단 결승</h3><p>방향을 틀리면 1층부터 다시! 먼저 오르면 승리해요.</p></div>
+</div>
 </main>
 <footer>© 2026 BYTAION. All rights reserved.</footer>
 </body>
