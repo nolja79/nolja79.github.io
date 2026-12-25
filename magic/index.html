@@ -13,7 +13,7 @@
 <meta name="description" content="마법 지팡이로 겨루는 3D 결투 게임. 문제를 풀면 마법이 강해져요.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BYTAION"><meta property="og:url" content="https://nolja79.github.io/magic/"><meta property="og:title" content="율율이의 매직라이벌"><meta property="og:description" content="마법 지팡이로 겨루는 3D 결투 게임. 휴대폰과 PC에서 친구와 함께!"><meta property="og:image" content="https://nolja79.github.io/magic/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=my38pndz">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -36,7 +36,7 @@
  <div id="feed"></div>
  <div id="task" hidden></div>
  <div id="lz"><div id="stick"><i></i></div></div>
- <div id="sk"></div>
+ <div id="sk"></div><div id="tip" hidden></div>
  <button id="tF" aria-label="마법 발사"></button><button id="tJ" aria-label="점프"></button><button id="tP" aria-label="잠시 멈춤">Ⅱ</button>
  <div id="book" hidden></div>
 </div>
@@ -45,7 +45,7 @@
 (()=>{
 const add=(u,ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.append(s)};
 const chain=(l,i=0)=>i<l.length&&add(l[i],()=>chain(l,i+1));
-const start=()=>{document.getElementById('menu').hidden=false;add('three.min.js',()=>add('math.js',()=>loadPacks(()=>chain(['config.js','net.js','world.js','game.js']))))};
+const start=()=>{document.getElementById('menu').hidden=false;add('three.min.js',()=>add('math.js?v=my38pndz',()=>loadPacks(()=>chain(['config.js?v=my38pndz','net.js?v=my38pndz','world.js?v=my38pndz','game.js?v=my38pndz']))))};
 const base=location.href.split(/[?#]/)[0],code=(/[?&#]r=?(\d{6})/.exec(location.search+location.hash)||[])[1],inner=/[?&]in=1/.test(location.search);
 if(code)history.replaceState(null,'',base+(inner?'?in=1':'')+'#r'+code);
 const go=()=>{

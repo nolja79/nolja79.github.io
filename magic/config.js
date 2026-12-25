@@ -1,9 +1,10 @@
 /* Copyright © 2026 BYTAION by GiL. All rights reserved. */
 const CFG={
  WIN:3,
- SEG:30,
+ SEG:20,
  SEGS:3,
- TSEGS:4, BACK:3, SAFE:1.5,
+ TSEGS:6, BACK:3, SAFE:1.5,
+ MISS:10,
  LOCK:3,
  QTIME:20,
  ARMOR:30, ARMOR_MAX:50,

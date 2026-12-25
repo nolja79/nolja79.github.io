@@ -1,6 +1,6 @@
 /* Copyright © 2026 BYTAION by GiL. All rights reserved. */
 const Net=(()=>{
-const NV=1,NID='bytaion-magicrivals-';
+const NV=2,NID='bytaion-magicrivals-';
 const RB=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],RT='bytaion-magic/';
 const PEER={debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]}};
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(v=>v.toString(36).padStart(2,'0')).join('');

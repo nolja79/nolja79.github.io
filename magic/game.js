@@ -29,7 +29,7 @@ const stepBits=dt=>{for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.t-=dt;if
 const clearFx=()=>{for(const s of shots)scene.remove(s.m);for(const z of zones)W.drop(z.m);for(const b of bits)scene.remove(b.m);shots=[];zones=[];bits=[]};
 const CDS=['fire','guard','q','e','dash','book'];
 const newMan=(i,d)=>({i,side:i%2,cls:d.c,robe:d.r,name:d.name,peer:null,bot:null,life:0,ko:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,hp:CFG.HP,arm:0,cd:{},nx:{},guard:0,slow:0,pow:0,dashT:0,run:0,air:false,flash:0});
-const place=p=>{const s=p.side?-1:1,k=p.i>>1;Object.assign(p,{x:(k%2?1:-1)*Math.ceil(k/2)*2.6*s,y:0,z:18.5*s,vx:0,vy:0,vz:0,yaw:p.side?Math.PI:0,pitch:0,hp:CFG.HP,arm:0,guard:0,slow:0,pow:0,dashT:0,run:0,air:false,flash:0,tg:null,room:14,dead:0,safe:0});for(const k of CDS){if(k!='book')p.cd[k]=0;p.nx[k]=0}if(p.bot)Object.assign(p.bot,{tt:0,f:null,seen:0})};
+const place=p=>{const s=p.side?-1:1,k=p.i>>1;Object.assign(p,{x:(k%2?1:-1)*Math.ceil(k/2)*2.6*s,y:0,z:18.5*s,vx:0,vy:0,vz:0,yaw:p.side?Math.PI:0,pitch:0,hp:CFG.HP,arm:0,guard:0,slow:0,pow:0,dashT:0,run:0,air:false,flash:0,tg:null,room:14,dead:0,safe:0,fast:0,haste:0,gift:false});for(const k of CDS){if(k!='book')p.cd[k]=0;p.nx[k]=0}if(p.bot)Object.assign(p.bot,{tt:0,f:null,seen:0})};
 const TEAM=['#3f7df0','#f0557c'];
 const eye=p=>v3(p.x,p.y+CFG.EYE,p.z),dirOf=p=>v3(-Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),-Math.cos(p.yaw)*Math.cos(p.pitch));
 const model=p=>{W.drop(p.g);const ally=p.side==me.side,c=TEAM[ally?0:1];p.g=W.wizard(p.cls,p.robe,c);if(G.n>1)p.g.add(W.tag(p.name,c,ally));scene.add(p.g)};
@@ -68,6 +68,7 @@ const stepShots=dt=>{for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t-=dt
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.m.position.set(s.x,s.y,s.z);s.m.children[0].rotation.z+=dt*9;
   s.tr-=dt;if(s.tr<=0&&S.fx){s.tr=s.big?.03:.05;const m=new THREE.Mesh(star,W.glow(s.c.lit));m.scale.setScalar(s.w.size*.5);m.position.copy(s.m.position);scene.add(m);bits.push({m,s:s.w.size*.5,t:.22,l:.22,x:0,y:1,z:0})}}};
 const rateOf=(p,k)=>(k=='fire'||k=='q'?CLASSES[p.cls][k].rate:COMMON[k].rate)*(p.every&&k=='fire'?p.every:1);
+const wait4=(p,k)=>rateOf(p,k)*(p.haste>0&&(k=='q'||k=='e')?.5:1);
 const cast=(p,k,o,d)=>{if(!fighting()||p.hp<=0||p.cd[k]>0)return false;if(p.guard>0&&(k=='fire'||k=='q'))return false;
  p.cd[k]=rateOf(p,k);doCast(p,k,o,d);if(net()){const m=castMsg(p,k,o,d);room.host?tell(m):toHost(m)}return true};
 const castMsg=(p,k,o,d)=>({t:'c',ph:G.ph,i:p.i,k,o:o&&[r2(o.x),r2(o.y),r2(o.z)],d:d&&[d.x,d.y,d.z].map(v=>Math.round(v*1e4)/1e4)});
@@ -76,7 +77,7 @@ const doCast=(p,k,o,d)=>{
  if(k=='guard'){p.guard=COMMON.guard.time;snd.guard();if(p===me)did(k)}
  if(k=='e'){burst(p.x,p.y+1,p.z,'#c79bff',16,5);snd.blink();if(p===me||p.bot&&auth())blink(p); else p.room=(p.room||0)+COMMON.e.dist+2;if(p===me)did(k)}};
 const blink=p=>{const m=p.wish||{x:-Math.sin(p.yaw),z:-Math.cos(p.yaw)};W.move(p,m.x*COMMON.e.dist,m.z*COMMON.e.dist,0);burst(p.x,p.y+1,p.z,'#c79bff',16,5)};
-const guestCast=(p,d)=>{const k=d.k;if(!['fire','q','e','guard'].includes(k)||!fighting()||p.hp<=0)return;const now=clock,n=p.nx[k]||0;if(now<n-.45)return;if(p.guard>.45&&(k=='fire'||k=='q'))return;p.nx[k]=Math.max(n,now-.45)+rateOf(p,k);
+const guestCast=(p,d)=>{const k=d.k;if(!['fire','q','e','guard'].includes(k)||!fighting()||p.hp<=0)return;const now=clock,n=p.nx[k]||0;if(now<n-.45)return;if(p.guard>.45&&(k=='fire'||k=='q'))return;p.nx[k]=Math.max(n,now-.45)+wait4(p,k);
  let o=null,v=null;if(k=='fire'||k=='q'){if(!Array.isArray(d.o)||!Array.isArray(d.d))return;o=v3(num(d.o[0],W.HX),num(d.o[1],20),num(d.o[2],W.HZ));v=v3(num(d.d[0],1),num(d.d[1],1),num(d.d[2],1));if(v.lengthSq()<.2)return;v.normalize();const t=p.tg||[p.x,p.y,p.z];if(Math.hypot(o.x-t[0],o.y-t[1]-1.4,o.z-t[2])>5)o=eye(p)}
  tell(castMsg(p,k,o,v),p.peer);doCast(p,k,o,v)};
 const muzzle=()=>{const f=dirOf(me),o=eye(me),r=v3(Math.cos(me.yaw),0,-Math.sin(me.yaw)),t=Math.min(W.rayWorld(o,f),60);let q=t;for(const e of enemies(me))q=Math.min(q,W.rayMan(o,f,e,.1));const a=o.clone().addScaledVector(f,Math.max(q,3)),m=o.clone().addScaledVector(r,.22).addScaledVector(f,.5);m.y-=.14;if(W.rayWorld(o,f)<.8)m.copy(o);return[m,a.sub(m).normalize()]};
@@ -93,19 +94,21 @@ const svg=k=>`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
 const gemIc=k=>svg(k=='fire'?'qf':'qi');
 const skills=()=>{$('#sk').innerHTML=[['dash','Shift','회피'],['guard','우클릭','방어막'],['q','Q',CLASSES[me.cls].q.n],['e','E','순간이동'],['book','F','마법책']].map(([k,b,n])=>`<button data-k="${k}" class="${k=='book'?'bk':''}" aria-label="${n}"><kbd>${b}</kbd>${svg(k=='q'?'q'+me.cls[0]:k)}${n}<span class="cd"></span><b></b></button>`).join('');
  document.querySelectorAll('#sk button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();myCast(b.dataset.k)}});
- $('#keys').innerHTML='<b>WASD</b>이동<br><b>Space</b>점프<br><b>좌클릭</b>마법 발사 (누르고 있기)<br><b>Esc</b>멈춤'};
+ $('#tip').textContent=isTouch()?'마법책: 문제 풀고 강화!':'F 마법책: 문제 풀고 강화!';$('#keys').innerHTML='<b>WASD</b>이동<br><b>Space</b>점프<br><b>좌클릭</b>마법 발사 (누르고 있기)<br><b>Esc</b>멈춤'};
 const pct=(e,v)=>{e.style.width=clamp(v,0,100)+'%'};
 const cdMax=k=>k=='book'?CFG.BOOK_CD:rateOf(me,k);
 const hud=()=>{if(!me||!G)return;pct($('#hp'),me.hp);pct($('#ar'),me.arm*2);$('#hpn').textContent=Math.ceil(me.hp);$('#arn').textContent=me.arm>0?'보호막 '+Math.ceil(me.arm):'';$('#life').classList.toggle('low',me.hp<=30);
  if(men.length>1)for(const[k,own]of[['a',true],['b',false]]){let h=0,a=0,n=0;for(const m of men)if((m.side==me.side)==own){h+=m.hp;a+=m.arm*2;n++}pct($('#h'+k),h/n);pct($('#a'+k),a/n)}
  $('#pow').hidden=!(me.pow>0);if(me.pow>0)$('#pow').textContent=`강화 마법 ${Math.ceil(me.pow)}초`;$('#frost').classList.toggle('on',me.slow>0);
  if(G.type!='practice'){const t=String(Math.max(0,Math.ceil(G.left)));if($('#tm').textContent!=t)$('#tm').textContent=t}
- document.querySelectorAll('#sk button').forEach(b=>{const k=b.dataset.k,c=me.cd[k]||0;b.children[2].style.height=clamp(c/cdMax(k)*100,0,100)+'%';const t=c>0?String(Math.ceil(c)):'';if(b.lastChild.textContent!=t)b.lastChild.textContent=t;if(k=='book')b.classList.toggle('rdy',c<=0)})};
+ document.querySelectorAll('#sk button').forEach(b=>{const k=b.dataset.k,c=me.cd[k]||0;b.children[2].style.height=clamp(c/cdMax(k)*100,0,100)+'%';const t=c>0?String(Math.ceil(c)):'';if(b.lastChild.textContent!=t)b.lastChild.textContent=t;if(k=='book')b.classList.toggle('rdy',c<=0)});$('#tip').hidden=!(fighting()&&!BK&&me.hp>0&&!(me.cd.book>0)&&G.used!==2)};
 const board=()=>{$('#score').hidden=G.type=='practice';if(G.type=='practice')return;const T=G.n>1,a=G.sc[me.side],b=G.sc[1-me.side],pip=n=>T?'<em>'+n+'점</em>':Array.from({length:CFG.WIN},(_,i)=>'<s class="'+(i<n?'on':'')+'"></s>').join('');$('#na').textContent=T?'우리 팀':'나';$('#nb').textContent=T?'상대 팀':rival().name;$('#pa').innerHTML=pip(a);$('#pb').innerHTML=pip(b);$('#rd').textContent=T?(G.seg<CFG.TSEGS?G.seg+1+' / '+CFG.TSEGS+' 구간':'연장전'):G.round+'라운드'};
 const modal=(h,c='')=>{const o=$('#ov');o.hidden=false;o.innerHTML=`<div role="dialog" aria-modal="true" class="${c}">${h}</div>`;o.scrollTop=0;return o};
 const shut=()=>{$('#ov').hidden=true;$('#ov').innerHTML=''};
-const lock=()=>{if(isTouch())return;try{const p=$('#c').requestPointerLock();p?.catch?.(()=>{noLock=!document.pointerLockElement})}catch(e){noLock=true}};
-const unlock=()=>{firing=touch.fire=false;for(const k in key)key[k]=false;if(document.pointerLockElement)document.exitPointerLock()};
+let want=false,asking=false;
+const free=()=>{want=false;if(document.pointerLockElement)document.exitPointerLock()};
+const lock=()=>{if(isTouch()||document.hidden||!document.hasFocus())return;want=true;if(asking||document.pointerLockElement)return;asking=true;const end=()=>{asking=false;if(!want)free()};try{const p=$('#c').requestPointerLock();if(p?.then)p.then(end,()=>{asking=false;noLock=!document.pointerLockElement});else setTimeout(end,300)}catch(e){asking=false;noLock=true}};
+const unlock=()=>{firing=touch.fire=false;for(const k in key)key[k]=false;free()};
 const clean=()=>{closeBook();clearFx();men.forEach(m=>W.drop(m.g));dummies.forEach(d=>W.drop(d.g));men=[];dummies=[];$('#feed').textContent=''};
 const card=()=>({n:S.nick,c:S.cls,r:S.robe});
 const nickOf=n=>Array.isArray(n)&&int(n[0],0,NICK_A.length-1)&&int(n[1],0,NICK_B.length-1)?NICK_A[n[0]]+' '+NICK_B[n[1]]:'친구';
@@ -120,8 +123,8 @@ const setup=(type,n=1,cards=[card()],my=0)=>{clean();
  cam.clearViewOffset();cam.fov=S.fov;W.size()};
 const resetField=()=>{closeBook();clearFx();men.forEach(place);G.left=CFG.SEG;dirT=0;hud();board()};
 const startBot=async()=>{const n=S.np,c=Array.from({length:n*2},(_,i)=>i?botCard():card());if(n==1)c[1].c=S.cls=='fire'?'ice':'fire';setup('bot',n,c);S.play++;save();const g=G;if(!S.help){resetField();mode='over';await help()}if(G===g)startRound()};
-const startRound=()=>{G.round++;G.seg=0;G.ph++;tell({t:'round',ph:G.ph,r:G.round,s:G.sc});beginRound()};
-const beginRound=()=>{resetField();count(G.n>1?'팀전 시작!':G.round+'라운드')};
+const startRound=()=>{G.round++;G.seg=0;G.ph++;tell({t:'round',ph:G.ph,r:G.round,s:G.sc});beginRound();startQuiz()};
+const beginRound=()=>{shut();resetField();mode='over';G.fresh=true};
 const count=async t=>{const g=G,ph=G.ph;mode='count';shut();lock();if(t){hudSay(t,0);await wait(900)}for(const n of[3,2,1]){if(!alive(g,ph)||mode!='count')return;hudSay(n,0);snd.tick();await wait(650);while(G===g&&mode=='pause')await wait(100)}if(!alive(g,ph)||mode!='count')return;if(auth()){tell({t:'go',ph});goFight()}};
 const goFight=()=>{if(mode=='pause')return;mode='fight';hudSay('시작!',600);snd.ok()};
 const timeUp=()=>{G.seg++;if(G.n>1){if(G.seg>=CFG.TSEGS&&G.sc[0]!=G.sc[1])return endMatch();return startQuiz()}const a=men[0].hp+men[0].arm,b=men[1].hp+men[1].arm;if(G.seg>=CFG.SEGS&&Math.abs(a-b)>.5)return endRound(a>b?0:1);startQuiz()};
@@ -137,32 +140,46 @@ const pause=()=>{if(mode!='fight')return;const on=net();unlock();if(!on)mode='pa
 const resume=()=>{shut();if(mode=='pause')mode='fight';lock()};
 const helpHtml=()=>isTouch()?'<div class="ctl"><span><b>왼손</b>밀어서 이동</span><span><b>오른손</b>밀어서 둘러보기</span><span><b>빨간 버튼</b>마법 발사</span><span><b>방어막</b>앞에서 오는 마법 막기</span><span><b>순간이동</b>가는 쪽으로 휙!</span><span><b>마법책</b>문제 풀고 강화</span></div>'
  :'<div class="ctl"><span><b>W A S D</b>이동</span><span><b>마우스</b>조준</span><span><b>좌클릭</b>마법 발사</span><span><b>우클릭</b>방어막</span><span><b>Space</b>점프</span><span><b>Shift</b>회피</span><span><b>Q</b>특수 주문</span><span><b>E</b>순간이동</span><span><b>F</b>마법책 (답은 1~4)</span><span><b>Esc</b>멈춤</span></div>';
-const help=()=>new Promise(r=>{S.help=true;save();modal(`<header>결투 방법</header><section>${helpHtml()}<p><b>마법책</b>을 펼쳐 문제를 맞히면 ${CFG.POWER}초 동안 마법이 ${CFG.POWER_X}배 강해져요. 펼친 채로도 움직이고 쏠 수 있어요.</p><p>${CFG.SEG}초마다 결투가 멈추고 <b>모두에게 같은 문제</b>가 나와요. 맞히면 보호막을 얻어요.</p><div class="line"><button class="go" data-a="ok">알겠어요!</button></div></section>`);onAct=a=>{if(a=='ok'){onAct=null;shut();r()}}});
+const help=()=>new Promise(r=>{S.help=true;save();modal(`<header>결투 방법</header><section>${helpHtml()}<p><b>마법책</b>을 펼쳐 문제를 맞히면 ${CFG.POWER}초 동안 마법이 ${CFG.POWER_X}배 강해져요. 펼친 채로도 움직이고 쏠 수 있어요.</p><p>라운드를 시작할 때, 그리고 ${CFG.SEG}초마다 <b>모두에게 같은 문제</b>가 나와요. 맞히면 아이템을 하나 고르고, 틀리면 체력이 ${CFG.MISS} 줄어요.</p><div class="line"><button class="go" data-a="ok">알겠어요!</button></div></section>`);onAct=a=>{if(a=='ok'){onAct=null;shut();r()}}});
 let QK=null,onAct=null;
-const startQuiz=()=>{G.ph++;const d=Quiz.next();G.q=d;G.ans=men.map(()=>null);G.set=false;tell({t:'quiz',ph:G.ph,q:d});askAll(d)};
-const askAll=async d=>{const g=G,ph=G.ph;mode='over';closeBook();clearFx();firing=touch.fire=false;hudSay('마법 수업 시간!',1000,'모두 같은 문제를 풀어요');snd.book();await wait(1100);if(!alive(g,ph))return;
- const q=Quiz.from(d);if(!q){if(auth())settle();return}g.set=false;mode='quiz';unlock();g.cur=q;const T=Quiz.time(q);
- modal(`<header>마법 수업: 맞히면 보호막 +${CFG.ARMOR}</header><section class="qz"><div><div id="q">${fmt(q.q)}</div><div class="fig">${q.fig||''}</div></div><div><div class="clock"><span><i id="qb"></i></span><b id="qs">${T}초</b></div><div class="ans">${q.c.map((x,i)=>`<button data-q="${i}" disabled><em>${i+1}</em><span>${Quiz.unit(q,x)}</span></button>`).join('')}</div><div class="line"><button data-a="hint">힌트 보기</button></div><div id="msg" aria-live="polite"><p class="lab">문제를 읽어 보세요</p></div></div></section>`);
- if(auth())setTimeout(()=>{if(alive(g,ph)&&!g.set)settle()},(CFG.LOCK+T+2.5)*1000);
- if(auth())for(const m of men)if(m.bot)g.ans[m.i]=Math.random()<DIFF[g.diff].quiz?q.c.indexOf(q.a):-1;
- await wait(CFG.LOCK*1000);if(!alive(g,ph)||g.set)return;document.querySelectorAll('#ov .ans button').forEach(b=>b.disabled=false);$('#msg').innerHTML='';
- const pick=i=>{if(!QK||!int(i,-1,q.c.length-1))return;QK=null;clearInterval(tm);document.querySelectorAll('#ov .ans button').forEach((b,j)=>{b.disabled=true;if(j==i)b.classList.add('on')});g.mine=i;if(auth()){g.ans[me.i]=i;check()}else toHost({t:'ans',ph,i});if($('#msg')&&!g.set)$('#msg').innerHTML='<p class="lab">친구를 기다리고 있어요</p>'};
- QK={pick};const end=performance.now()+T*1000;let was=T;const tm=setInterval(()=>{if(!alive(g,ph)||!$('#qb'))return clearInterval(tm);const l=end-performance.now(),n=Math.max(0,Math.ceil(l/1000));pct($('#qb'),l/T/10);if(n!=was){was=n;$('#qs').textContent=n+'초';if(n<=5&&n){$('.clock').classList.add('hurry');snd.tick()}}if(l<=0)pick(-1)},100)};
-const check=()=>{if(G?.ans&&!G.set&&(mode=='quiz'||mode=='over')&&G.cur&&men.every(m=>m.bot||G.ans[m.i]!==null))settle()};
-const armorUp=ok=>{for(const m of men)if(ok[m.i]&&m.hp>0)m.arm=Math.min(CFG.ARMOR_MAX,m.arm+CFG.ARMOR)};
-const settle=()=>{const g=G,q=g.cur||Quiz.from(g.q);g.set=true;const ok=g.ans.map(a=>!!q&&a!==null&&q.c[a]===q.a);for(const m of men){if(m.dead>0)revive(m);if(ok[m.i])m.nx.q=m.nx.e=0}armorUp(ok);tell({t:'res',ph:g.ph,ok:ok.map(Number)});showRes(ok)};
+const ITEMS={
+ heal:{n:'회복 물약',t:'체력 +40',col:'#d23a55',ic:'M40 16H60V40H84V60H60V84H40V60H16V40H40Z',give:m=>m.hp=Math.min(125,m.hp+40)},
+ shield:{n:'보호막',t:'보호막 +'+CFG.ARMOR,col:'#2f6fe0',ic:IC.guard,give:m=>m.arm=Math.min(CFG.ARMOR_MAX,m.arm+CFG.ARMOR)},
+ power:{n:'강화 마법',t:'다음 문제까지 '+CFG.POWER_X+'배',col:'#c75a00',ic:'M58 6L20 56H46L38 94L80 40H54Z',give:m=>m.pow=Math.max(m.pow,CFG.SEG)},
+ speed:{n:'바람 신발',t:'다음 문제까지 빠르게',col:'#157a3a',ic:'M12 30H46L54 48L84 56Q92 60 90 78H12Z',give:m=>m.fast=CFG.SEG},
+ haste:{n:'주문 모래시계',t:'특수 주문이 2배 빨리 돌아와요',col:'#6d3fc0',ic:'M22 8H78V20Q74 38 56 50Q74 62 78 80V92H22V80Q26 62 44 50Q26 38 22 20Z',give:m=>{m.haste=CFG.SEG;for(const k of['q','e'])m.cd[k]=m.nx[k]=0}},
+ ice:{n:'얼음 바람',t:'상대가 6초 동안 느려져요',col:'#0b7fa3',ic:IC.qi,give:m=>foes(m).forEach(f=>f.slow=6)}};
+const judge=(m,i)=>{const q=G.cur,ok=!!q&&q.c[i]!==undefined&&q.c[i]===q.a;G.ans[m.i]=i;m.gift=ok;if(!ok)m.hp=Math.max(1,m.hp-CFG.MISS);return ok};
+const gift=(m,k)=>{if(!m.gift||!Object.prototype.hasOwnProperty.call(ITEMS,k))return;m.gift=false;ITEMS[k].give(m)};
+const startQuiz=()=>{for(const m of men)if(m.dead>0)revive(m);const g=G,d=Quiz.next();G.ph++;G.set=false;G.q=d;G.cur=Quiz.from(d);G.ans=men.map(()=>null);G.rdy=men.map(()=>false);tell({t:'quiz',ph:G.ph,q:d});const ph=G.ph;
+ for(const m of men)if(m.bot&&G.cur){if(judge(m,Math.random()<DIFF[G.diff].quiz?G.cur.c.indexOf(G.cur.a):-1))gift(m,P(Object.keys(ITEMS)))}
+ setTimeout(()=>{if(net()&&alive(g,ph)&&!g.set)allReady()},(CFG.LOCK+Quiz.time(G.cur||{q:'',c:[]})+18)*1000);askAll(d)};
+const check=()=>{if(G?.rdy&&!G.set&&!fighting()&&mode!='pause'&&men.every(m=>m.bot||G.rdy[m.i]))allReady()};
+const allReady=()=>{G.set=true;for(const m of men)if(!m.bot&&G.ans[m.i]===null)judge(m,-1);tell({t:'res',ph:G.ph});resumeFight()};
+const resumeFight=()=>{QK=onAct=null;G.set=true;G.cur=null;G.left=CFG.SEG;board();hud();count('')};
 const tally=(ok,d)=>{G.st.n++;if(ok){G.st.ok++;addXp(5);const t=Store.today();t.dayN++;if(t.dayN>=Store.DAY&&!t.dayGot){t.dayGot=true;addXp(Store.DAY_XP);hudSay('오늘의 도전 성공!',1500,'경험치 +'+Store.DAY_XP)}save()}else if(d)Quiz.miss(d)};
-const showRes=async ok=>{const g=G,ph=G.ph,q=g.cur,mine=ok[me.i];QK=null;g.set=true;if(!q||mode!='quiz'){g.cur=null;return resumeFight()}
- tally(mine,g.q);mine?snd.ok():snd.no();if(mine)me.cd.q=me.cd.e=0;
- document.querySelectorAll('#ov .ans button').forEach((b,j)=>{b.disabled=true;b.classList.remove('on');if(q.c[j]===q.a)b.classList.add('ok');else if(j==g.mine)b.classList.add('no')});
- $('#msg').innerHTML=`<div class="note"><b>${mine?`정답! 보호막 +${CFG.ARMOR}`:'정답은 '+Quiz.unit(q,q.a)}</b>${mine?'':fmt(q.e||'')}</div><p class="lab">${g.n>1?`맞힌 사람: 우리 팀 ${men.filter(m=>m.side==me.side&&ok[m.i]).length}명, 상대 팀 ${men.filter(m=>m.side!=me.side&&ok[m.i]).length}명`:`${rival().name}: ${ok[rival().i]?'정답':'오답'}`}</p>`;$('#msg').scrollIntoView({block:'end'});g.mine=null;g.cur=null;
- if(!mine&&g.type=='bot'){$('#msg').insertAdjacentHTML('beforeend','<div class="line"><button class="go" data-a="got">알겠어요!</button></div>');$('#msg').scrollIntoView({block:'end'});await new Promise(r=>onAct=a=>{if(a=='got'){onAct=null;r()}})}
- else await wait(men.every(m=>m.bot||ok[m.i])?1800:6500);
- if(alive(g,ph))resumeFight()};
-const resumeFight=()=>{G.left=CFG.SEG;board();hud();count('')};
+const askAll=async d=>{const g=G,ph=G.ph,first=g.fresh,off=()=>!alive(g,ph)||g.set||mode!='quiz';g.fresh=false;mode='over';closeBook();clearFx();firing=touch.fire=false;
+ hudSay(first?(g.n>1?'팀전 시작!':g.round+'라운드'):'마법 수업 시간!',1100,'모두 같은 문제를 풀어요');snd.book();await wait(1100);if(!alive(g,ph)||g.set)return;mode='quiz';unlock();
+ const q=g.cur;if(q)await askOne(q,d,off);if(off())return;
+ if(auth()){g.rdy[me.i]=true;check()}else toHost({t:'rdy',ph});
+ if(!off())modal('<header>준비 끝!</header><section class="mid"><p>친구들이 문제를 풀고 있어요. 잠깐만 기다려요.</p></section>')};
+const askOne=async(q,d,off)=>{const T=Quiz.time(q);
+ modal(`<header>문제를 맞히면 아이템 획득!</header><section class="qz"><div><div id="q">${fmt(q.q)}</div><div class="fig">${q.fig||''}</div></div><div><div class="clock"><span><i id="qb"></i></span><b id="qs">${T}초</b></div><p class="lab" id="warn">${T>CFG.QTIME?'글이 길어서 '+T+'초를 줘요. ':''}조심! 틀리거나 시간이 지나면 체력이 ${CFG.MISS} 줄어요.</p><div class="ans">${q.c.map((x,i)=>`<button data-q="${i}" disabled><em>${i+1}</em><span>${Quiz.unit(q,x)}</span></button>`).join('')}</div><div class="line"><button data-a="hint">힌트 보기</button></div><div id="msg" aria-live="polite"><p class="lab">문제를 읽어 보세요</p></div></div></section>`);
+ await wait(CFG.LOCK*1000);if(off())return;const bs=[...document.querySelectorAll('#ov .ans button')];bs.forEach(b=>b.disabled=false);if($('#msg .lab'))$('#msg').innerHTML='';
+ const i=await new Promise(done=>{const end=performance.now()+T*1000;let was=T;const tm=setInterval(()=>{if(off()){clearInterval(tm);return done(null)}const l=end-performance.now(),n=Math.max(0,Math.ceil(l/1000));pct($('#qb'),l/T/10);if(n!=was){was=n;$('#qs').textContent=n+'초';if(n<=5&&n){$('.clock').classList.add('hurry');snd.tick()}}if(l<=0)QK?.pick(-1)},100);
+  QK={pick:i=>{if(!int(i,-1,q.c.length-1))return;QK=null;clearInterval(tm);done(i)}}});if(i===null||off())return;
+ if(!auth())toHost({t:'ans',ph:G.ph,i});const ok=judge(me,i);tally(ok,d);hud();$('#warn')?.remove();$('[data-a=hint]')?.parentNode.remove();
+ bs.forEach((b,j)=>{b.disabled=true;if(q.c[j]===q.a)b.classList.add('ok');else if(j==i)b.classList.add('no')});
+ if(ok){snd.ok();$('#msg').innerHTML='<div class="note"><b>정답!</b></div>';await wait(700);if(off())return;return pickItem(off)}
+ snd.no();$('#msg').innerHTML=`<div class="note"><b>${i<0?'시간이 다 됐어요! ':''}정답은 ${Quiz.unit(q,q.a)}</b>${fmt(q.e||'')}</div><p class="lab">체력이 ${CFG.MISS} 줄었어요. 지금 체력 ${Math.ceil(me.hp)}</p><div class="line"><button class="go" data-a="got" disabled>알겠어요!</button></div>`;$('#msg').scrollIntoView({block:'end'});
+ await wait(1500);if(off())return;const b=$('[data-a=got]');b.disabled=false;if(net())b.textContent='알겠어요! (10초 뒤 자동)';
+ await new Promise(r=>{onAct=a=>{if(a=='got'){onAct=null;r()}};if(net())setTimeout(r,10000)})};
+const pickItem=async off=>{const ks=mix(Object.keys(ITEMS)).slice(0,3);modal('<header class="w">정답! 아이템을 하나 고르세요</header><section><div class="items">'+ks.map((k,i)=>'<button data-q="'+i+'" disabled style="background:'+ITEMS[k].col+'"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="'+ITEMS[k].ic+'"/></svg><strong>'+(i+1)+'. '+ITEMS[k].n+'</strong><span>'+ITEMS[k].t+'</span></button>').join('')+'</div></section>');
+ await wait(800);if(off())return;document.querySelectorAll('.items button').forEach(b=>b.disabled=false);
+ const i=await new Promise(r=>{QK={pick:i=>{if(!ks[i])return;QK=null;r(i)}};if(net())setTimeout(()=>r(0),10000)});QK=null;if(off())return;gift(me,ks[i]);if(!auth())toHost({t:'item',ph:G.ph,k:ks[i]});snd.win();hud()};
 let BK=null;
 const openBook=()=>{if(BK){closeBook();me.cd.book=4;return}if(me.cd.book>0||!fighting()||me.hp<=0)return;if(net()&&!room.host){me.cd.book=1;toHost({t:'bk',ph:G.ph});return}showBook(Quiz.next(true))};
-const showBook=d=>{const q=Quiz.from(d);if(!q||!fighting()||me.hp<=0)return;BK={d,q};snd.book();const b=$('#book');b.hidden=false;b.innerHTML=`<button class="x" data-bx aria-label="마법책 닫기">닫기</button><p>${fmt(q.q)}</p><div class="ans">${q.c.map((x,i)=>`<button data-b="${i}"><em>${i+1}</em><span>${Quiz.unit(q,x)}</span></button>`).join('')}</div>`;did('open')};
+const showBook=d=>{const q=Quiz.from(d);if(!q||!fighting()||me.hp<=0)return;BK={d,q};G.used=(G.used||0)+1;if(G.used>2)G.used=2;snd.book();const b=$('#book');b.hidden=false;b.innerHTML=`<button class="x" data-bx aria-label="마법책 닫기">닫기</button><p>${fmt(q.q)}</p><div class="ans">${q.c.map((x,i)=>`<button data-b="${i}"><em>${i+1}</em><span>${Quiz.unit(q,x)}</span></button>`).join('')}</div>`;did('open')};
 const closeBook=()=>{BK=null;$('#book').hidden=true;$('#book').textContent=''};
 const answerBook=i=>{const b=BK;if(!b||b.done||b.q.c[i]===undefined)return;b.done=true;const ok=b.q.c[i]===b.q.a;tally(ok,b.d);me.cd.book=CFG.BOOK_CD;if(net()&&!room.host)toHost({t:'ba',ph:G.ph,i});
  document.querySelectorAll('#book .ans button').forEach((x,j)=>{x.disabled=true;if(b.q.c[j]===b.q.a)x.classList.add('ok');else if(j==i)x.classList.add('no')});
@@ -181,7 +198,7 @@ const stepBot=(b,dt)=>{const A=b.bot,D=DIFF[G.diff],E=eye(b),es=foes(b).filter(m
  A.seen=see?A.seen+dt:0;A.tt-=dt;const near=A.goal&&Math.hypot(A.goal.x-b.x,A.goal.z-b.z)<.8;
  if(A.tt<=0||near||!A.f){let best=null,bs=-1e9;for(let i=0;i<14;i++){const c=W.cell(rnd(-W.HX+1,W.HX-1),rnd(-W.HZ+1,W.HZ-1)),p=W.at(c),q=Math.hypot(p.x-T.x,p.z-T.z);let s=-Math.abs(q-10)-.35*Math.hypot(p.x-b.x,p.z-b.z)+rnd(0,4);if(W.sees(v3(p.x,1.6,p.z),chest))s+=b.hp<30?-4:6;if(zones.some(z=>z.p.side!=b.side&&Math.hypot(p.x-z.x,p.z-z.z)<z.r+1))s-=9;if(s>bs){bs=s;best=[c,p]}}A.f=W.field(best[0]);A.goal=best[1];A.tt=rnd(1.4,3)}
  const n=W.stepTo(A.f,b.x,b.z);let mx=n.x-b.x,mz=n.z-b.z;const l=Math.hypot(mx,mz)||1;mx/=l;mz/=l;b.wish={x:mx,z:mz};
- const sp=D.sp*(b.slow>0?.55:1)*(b.dashT>0?2.6:1);b.dashT-=dt;const ox=b.x,oz=b.z;if(!W.move(b,mx*sp*dt,mz*sp*dt,dt)&&!b.air&&Math.random()<dt*5){b.vy=CFG.JUMP;A.tt=Math.min(A.tt,.4)}
+ const sp=D.sp*(b.slow>0?.55:1)*(b.fast>0?1.35:1)*(b.dashT>0?2.6:1);b.dashT-=dt;const ox=b.x,oz=b.z;if(!W.move(b,mx*sp*dt,mz*sp*dt,dt)&&!b.air&&Math.random()<dt*5){b.vy=CFG.JUMP;A.tt=Math.min(A.tt,.4)}
  if(!b.air&&see&&Math.random()<dt*.35)b.vy=CFG.JUMP;for(const m of men)if(m!==b&&m.hp>0){const p=b.x-m.x,q=b.z-m.z,l=Math.hypot(p,q);if(l<.95&&l>.01)W.move(b,p/l*dt*2.5,q/l*dt*2.5,0)}b.mx=(b.x-ox)/Math.max(dt,.001);b.mz=(b.z-oz)/Math.max(dt,.001);b.run+=((Math.hypot(b.mx,b.mz)>1?1:0)-b.run)*Math.min(1,dt*10);
  const w=CLASSES[b.cls].fire,t=dist/w.speed*D.lead,ax=dx+(T.mx||0)*t,az=dz+(T.mz||0)*t,yaw=Math.atan2(-ax,-az)+(see?0:Math.sin(clock)*.4);let a=yaw-b.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));b.yaw+=clamp(a,-6*dt,6*dt);b.pitch=Math.atan2(T.y+1.1-E.y,dist);
  A.et-=dt;if(A.et<=0){A.et=rnd(.3,.7);A.err=[rnd(-1,1)*D.err,rnd(-1,1)*D.err*.6]}
@@ -214,7 +231,9 @@ const hostMsg=(p,d)=>{
  switch(d.t){
  case'p':if(d.l===m.life&&m.hp>0)m.tg=[num(d.x,W.HX),clamp(num(d.y,20),0,20),num(d.z,W.HZ),num(d.w,1e4),num(d.v,1.6)];return;
  case'c':return guestCast(m,d);
- case'ans':if(!fighting()&&G.ans&&G.ans[m.i]===null&&!G.set){G.ans[m.i]=int(d.i,-1,9)?d.i:-1;check()}return;
+ case'ans':if(!fighting()&&G.ans&&G.ans[m.i]===null&&!G.set)judge(m,int(d.i,-1,9)?d.i:-1);return;
+ case'item':if(!fighting()&&!G.set)gift(m,d.k);return;
+ case'rdy':if(!fighting()&&G.rdy&&!G.set&&G.ans[m.i]!==null){G.rdy[m.i]=true;check()}return;
  case'bk':if(fighting()&&m.hp>0&&!(clock<(m.nx.book||0)-.5)){m.nx.book=clock+1;m.bk=Quiz.next(true);p.send({t:'bq',ph:G.ph,q:m.bk})}return;
  case'ba':if(m.bk){const q=Quiz.from(m.bk);m.bk=null;m.nx.book=clock+CFG.BOOK_CD-1;if(fighting()&&m.hp>0&&q&&q.c[d.i]===q.a){m.pow=CFG.POWER;ring(m.x,m.y+1,m.z,CLASSES[m.cls].col,2)}}}};
 const netMsg=d=>{
@@ -226,8 +245,8 @@ const netMsg=d=>{
  case'c':{const m=cur&&fighting()&&who(d.i);if(!m||m===me||!['fire','q','e','guard'].includes(d.k))return;const o=Array.isArray(d.o)?v3(...d.o.slice(0,3).map(v=>num(v,40))):eye(m),v=Array.isArray(d.d)?v3(...d.d.slice(0,3).map(v=>num(v,1))):dirOf(m);if(v.lengthSq()>.2)doCast(m,d.k,o,v.normalize());return}
  case'round':if(int(d.r,1,99)&&int(d.ph,1,1e5)&&score(d.s)){G.ph=d.ph;G.round=d.r;G.seg=0;beginRound()}return;
  case'go':if(cur&&mode!='fight'&&mode!='end'){shut();lock();goFight()}return;
- case'quiz':if(int(d.ph,1,1e5)){G.ph=d.ph;G.q=d.q;G.seg++;askAll(d.q)}return;
- case'res':if(cur&&Array.isArray(d.ok)){const ok=men.map((_,i)=>!!d.ok[i]);armorUp(ok);showRes(ok)}return;
+ case'quiz':if(int(d.ph,1,1e5)){G.ph=d.ph;G.q=d.q;G.cur=Quiz.from(d.q);G.ans=[];G.set=false;if(!G.fresh)G.seg++;askAll(d.q)}return;
+ case'res':if(cur)resumeFight();return;
  case'ko':{const t=cur&&who(d.i),b=who(d.by);if(t&&b&&score(d.s)){b.ko++;showKo(t,b)}return}
  case're':{const m=cur&&who(d.i);if(m&&int(d.l,0,1e5)){m.life=d.l;place(m);m.safe=CFG.SAFE;if(m===me)hudSay('다시 출발!',700)}return}
  case'end':if(int(d.w,0,1)&&int(d.ph,1,1e5)&&score(d.s)){G.ph=d.ph;showEnd(d.w)}return;
@@ -286,11 +305,11 @@ addEventListener('keydown',e=>{if(e.target.id=='ncode'){if(e.key=='Enter')ACT.jo
  if(/^(Key[WASDQEF]|Space|Shift|Arrow|Control)/.test(e.code))e.preventDefault();if(e.code=='Escape')return pause();
  key[e.code]=true;if(e.repeat)return;if(e.code=='KeyQ')myCast('q');if(e.code=='KeyE')myCast('e');if(e.code=='KeyF')myCast('book');if(/^Shift/.test(e.code)&&fighting())dash()});
 addEventListener('keyup',e=>{key[e.code]=false});
-addEventListener('blur',()=>{for(const k in key)key[k]=false;if(!isTouch())pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)noLock=false;else if(mode=='fight'&&$('#ov').hidden)pause()});
+addEventListener('blur',()=>{unlock();if(!isTouch())pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){unlock();pause()}});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){noLock=false;if(!want||!$('#ov').hidden)free()}else if(want&&mode=='fight'&&$('#ov').hidden){want=false;pause()}});
 document.addEventListener('pointerlockerror',()=>{noLock=true});
-addEventListener('pagehide',()=>room?.all({t:'bye'}));
+addEventListener('pagehide',()=>{free();return room?.all({t:'bye'})});
 const look=(x,y)=>{if(!me)return;me.yaw-=x;me.pitch=clamp(me.pitch-y,-1.5,1.5)};
 addEventListener('mousemove',e=>{if((mode=='fight'||mode=='count')&&(document.pointerLockElement||noLock)&&!isTouch()&&$('#ov').hidden){const k=[.0013,.0021,.0032][S.sens]||.0021;look(clamp(e.movementX,-200,200)*k,clamp(e.movementY,-200,200)*k)}});
 $('#c').addEventListener('mousedown',e=>{if(mode!='fight'||isTouch())return;if(!document.pointerLockElement){lock();if(!noLock)return}if(e.button==0)firing=true;if(e.button==2)myCast('guard')});
@@ -306,12 +325,12 @@ const drag=(el,down,up,dz=0)=>{let id=null,x,y,far;el.addEventListener('pointerd
 drag($('#c'));drag($('#tF'),()=>touch.fire=true,()=>touch.fire=false,9);$('#tJ').onpointerdown=()=>touch.jump=true;$('#tP').onclick=()=>pause();
 const stepMe=dt=>{let x=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0)+touch.x,z=(key.KeyS||key.ArrowDown?1:0)-(key.KeyW||key.ArrowUp?1:0)+touch.z;const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
  const s=Math.sin(me.yaw),c=Math.cos(me.yaw),wx=x*c+z*s,wz=z*c-x*s,q=Math.hypot(wx,wz);me.wish=q>.2?{x:wx/q,z:wz/q}:null;
- const sp=CFG.SPEED*(me.slow>0?.55:1)*(me.guard>0?.7:1),k=Math.min(1,dt*(me.air?5:14));me.vx+=(wx*sp-me.vx)*k;me.vz+=(wz*sp-me.vz)*k;let vx=me.vx,vz=me.vz;
+ const sp=CFG.SPEED*(me.slow>0?.55:1)*(me.fast>0?1.35:1)*(me.guard>0?.7:1),k=Math.min(1,dt*(me.air?5:14));me.vx+=(wx*sp-me.vx)*k;me.vz+=(wz*sp-me.vz)*k;let vx=me.vx,vz=me.vz;
  if(me.dashT>0){me.dashT-=dt;vx=me.dx*COMMON.dash.speed;vz=me.dz*COMMON.dash.speed}
  if((key.Space||touch.jump)&&!me.air){me.vy=CFG.JUMP;me.air=true;snd.jump();did('jump')}touch.jump=false;
  const ox=me.x,oz=me.z;W.move(me,vx*dt,vz*dt,dt);me.mx=(me.x-ox)/Math.max(dt,.001);me.mz=(me.z-oz)/Math.max(dt,.001);const v=Math.hypot(me.mx,me.mz);me.run+=((v>1?1:0)-me.run)*Math.min(1,dt*10);if(v>3){G.walk=(G.walk||0)+dt;if(G.walk>1)did('move')}
  if((firing||touch.fire)&&!(me.cd.fire>0))myCast('fire');if(G.st.hit>=3)did('fire')};
-const cool=(p,dt)=>{for(const k in p.cd)if(!(p.bot&&k=='book'))p.cd[k]=Math.max(0,p.cd[k]-dt);for(const k of['guard','slow','pow','safe'])p[k]=Math.max(0,p[k]-dt);p.flash-=dt;if(p.armUp)p.armUp=Math.max(0,p.armUp-dt)};
+const cool=(p,dt)=>{for(const k in p.cd)if(!(p.bot&&k=='book'))p.cd[k]=Math.max(0,p.cd[k]-dt);for(const k of['guard','slow','pow','safe','fast','haste'])p[k]=Math.max(0,(p[k]||0)-dt);if(p.haste>0)for(const k of['q','e'])p.cd[k]=Math.max(0,p.cd[k]-dt);p.flash-=dt;if(p.armUp)p.armUp=Math.max(0,p.armUp-dt)};
 let bob=0;const view=dt=>{for(const f of men){if(f===me)continue;f.g.visible=f.hp>0;if(!f.g.visible)continue;f.g.position.set(f.x,f.y,f.z);f.g.rotation.y=f.yaw+Math.PI;f.g.head.rotation.x=-f.pitch*.7;f.g.bub.visible=f.guard>0;f.g.scale.setScalar(f.safe>0?.92+Math.sin(clock*20)*.05:f.flash>0?1.07:1);W.pose(f.g,clock,f.run,true)}
  bob+=dt*9*me.run*(me.air?0:1);shk=Math.max(0,shk-dt*.8);cam.position.set(me.x+rnd(-1,1)*shk*.3,me.y+(me.hp>0?CFG.EYE:3.2)+Math.sin(bob*2)*.025*me.run+rnd(-1,1)*shk*.3,me.z);cam.rotation.set(me.pitch,me.yaw,0);
  hand.visible=me.hp>0;hand.kick=Math.max(0,hand.kick-dt*6);const nar=cam.aspect<1;hand.scale.setScalar(nar?.5:.72);hand.position.set((nar?.16:.4)+Math.sin(bob)*.012*me.run,-.36+Math.abs(Math.cos(bob))*.012*me.run-(me.guard>0?.12:0),-.55+hand.kick*.1);hand.rotation.x=hand.kick*.18;hand.gem.scale.x=1+(me.pow>0?.5+Math.sin(clock*14)*.2:0);
