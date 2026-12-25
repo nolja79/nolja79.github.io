@@ -2,55 +2,129 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="BYTAION">
-<meta name="theme-color" content="#8fc3ea">
 <title>BYTAION</title>
-<meta name="description" content="BYTAION이 만든 게임. 설치 없이 바로 할 수 있어요.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://nolja79.github.io/">
-<meta property="og:title" content="BYTAION"><meta property="og:description" content="BYTAION이 만든 게임. 설치 없이 바로 할 수 있어요.">
-<meta property="og:image" content="https://nolja79.github.io/img/wide.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="내가 직접 켜고 만드는 나의 세계. BYTAION이 만든 프로그램과 게임">
+<meta property="og:title" content="BYTAION"><meta property="og:description" content="내가 직접 켜고 만드는 나의 세계">
+<meta property="og:image" content="https://nolja79.github.io/share.jpg">
 <script>/* 예전 초대 주소는 게임으로 바로 보낸다 */
 const c=/[?&#]r=?(\d{6})/.exec(location.search+location.hash);if(c)location.replace('rival/?r='+c[1]);</script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2221%22%20fill%3D%22%230f70ff%22/%3E%3Cg%20transform%3D%22translate%2813%2013%29%20scale%28.346%29%20translate%28-200%20-21%29%22%3E%3Cpath%20fill%3D%22%23a6c6ff%22%20d%3D%22M200%2047%20275%20112%20301%20210z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M414%2021%20288%20115%20315%20235z%22/%3E%3Cpath%20fill%3D%22%23a8f0ff%22%20d%3D%22M414%20132%20331%20179%20375%20235z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--ink:#12151c;--pad:max(clamp(20px,4.5vw,72px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ink);color:#fff;font:500 17px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
-h1,h2,h3,p{margin:0}img{display:block;width:100%;height:100%;object-fit:cover}
-.logo{position:absolute;z-index:2;top:clamp(16px,2.4vw,32px);left:var(--pad);padding:11px 16px 12px;border-radius:12px;background:var(--ink);font-size:22px;font-weight:900;line-height:1;letter-spacing:-.02em}
-.game{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1100px;display:flex;align-items:flex-end;overflow:hidden}
-.game picture{position:absolute;inset:0}.game img{object-position:85% 40%}
-.game::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#12151c00,#12151ccc 62%,var(--ink))}
-.txt{position:relative;z-index:1;width:100%;padding:0 var(--pad) clamp(28px,5vh,64px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 40px}
-h2{font-size:clamp(40px,6.4vw,96px);font-weight:900;line-height:1.05;letter-spacing:-.045em}
-.txt p{font-size:clamp(17px,1.5vw,21px);margin-top:12px}
-.go{flex:none;display:grid;place-items:center;min-height:64px;padding:0 44px;border-radius:99px;background:#ffd91f;color:var(--ink);font-size:21px;font-weight:900;text-decoration:none;transition:transform .15s}
-.go:hover{transform:scale(1.04)}.go:active{transform:scale(.97)}.go:focus-visible{outline:4px solid #fff;outline-offset:4px}
-.ways{padding:clamp(28px,4vw,56px) var(--pad) clamp(48px,6vw,96px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,32px)}
-.ways img{aspect-ratio:8/5;height:auto;border-radius:20px}
-h3{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.2;margin:18px 0 6px}.ways p{color:#c3cad6}
-footer{padding:0 var(--pad) 32px;color:#99a2b2;font-size:14px}
-@media(max-width:760px){.txt{display:block}.game img{object-position:50% 40%}.go{margin-top:22px}h2 span{display:block}.ways{grid-template-columns:minmax(0,1fr);gap:36px}}
-@media(max-height:480px){.game{min-height:320px}h2{font-size:38px}.go{min-height:52px}}
-@media(prefers-reduced-motion:reduce){.go{transition:none}}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:#fff;color:#0b1b3a;font:17px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1,h2,h3{letter-spacing:-.03em;line-height:1.25;font-weight:750}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1ba8e6;outline-offset:3px;border-radius:8px}
+.in{max-width:1240px;margin:auto;padding-inline:max(4vw,20px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:12px;font-weight:700;background:#fff;color:#0a4cc0}.btn:hover{background:#a8f0ff}
+.btn.d{background:#0a4cc0;color:#fff}.btn.d:hover{background:#071a3d}
+/* 알림 띠 */
+.note{background:#071a3d;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;padding:4px 52px;position:relative;text-align:center}.note a{padding:8px}.note b{color:#a8f0ff;margin-right:8px}.note a:hover{text-decoration:underline;text-underline-offset:4px}
+.note button{position:absolute;right:8px;width:44px;height:40px;font-size:20px}.note[hidden]{display:none}
+/* 메뉴 */
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #dde6f5}
+.head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;height:80px;padding-inline:clamp(18px,2.4vw,40px)}
+.logo svg{display:block;height:44px;width:auto}.head .logo{justify-self:start}.head .logo>svg{overflow:visible;filter:drop-shadow(0 2px 3px #0a4cc040)}
+.menu{display:flex;gap:10px;font-weight:650}.menu>li{position:relative}.menu>li>a,.menu>li>button{display:flex;align-items:center;gap:7px;padding:11px 16px;border-radius:10px;font-weight:650}.menu>li>a:hover,.menu>li>button:hover{background:#eaf1ff;color:#0a4cc0}
+.menu svg{width:10px;height:7px;transition:rotate .2s}[aria-expanded=true] svg{rotate:180deg}
+.sub{position:absolute;top:100%;left:50%;translate:-50%;width:310px;padding-top:12px;visibility:hidden;opacity:0;transition:opacity .15s}.sub ul{background:#fff;border:1px solid #dde6f5;border-radius:18px;padding:10px;box-shadow:0 18px 44px #071a3d26}
+[aria-expanded=true]+.sub{visibility:visible;opacity:1}
+.sub a{display:grid;grid-template-columns:48px 1fr;gap:0 14px;align-items:center;padding:12px;border-radius:12px}.sub a:hover{background:#eaf1ff}.sub i{grid-row:span 2}.sub small{color:#44546f;font-size:14px;font-weight:500}
+i.ic{display:block;width:48px;height:48px}i.ic svg{display:block;width:100%;height:100%;rotate:none!important}
+#open{display:none}
+/* 큰 배너 */
+.show{position:relative;overflow:hidden;color:#fff}.track{display:flex;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.slide{flex:0 0 100%;position:relative;isolation:isolate;overflow:hidden;background:#0d69f5}.slide>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.slide .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center;height:500px;padding-bottom:60px}
+.slide h1,.slide h2{font-size:clamp(33px,4.3vw,54px);line-height:1.18}.slide p{font-size:18px;font-weight:500;margin:16px 0 26px;max-width:26em;text-wrap:balance}.slide .bird{display:block;margin:auto;height:310px}.slide .bird svg{display:block;height:100%;margin:auto}
+.slide.c{background:#a8f0ff;color:#07254f}.slide.g{background:#0a4cc0}
+.ctl{position:absolute;bottom:22px;left:0;right:0}.ctl .in{display:flex;align-items:center;gap:4px;font-weight:650;font-size:15px}.ctl button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#071a3d8c;color:#fff}.ctl button:hover{background:#071a3d}.ctl svg{width:16px;height:16px}.ctl span{background:#071a3d8c;color:#fff;border-radius:22px;padding:0 16px;height:44px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.pc{background:#071a3d;border-radius:20px;padding:10px}.desk{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0d69f5}.desk>svg{position:absolute;inset:0;width:100%;height:100%}
+.tick{position:absolute;left:5%;right:5%;top:15%;height:50px;border-radius:25px;padding:5px;display:flex;gap:6px;background:linear-gradient(#f6f9fd,#d3dce9);box-shadow:0 14px 30px #071a3d55}
+.tick b{flex:none;border-radius:21px;background:#fff;color:#2569a3;padding:0 16px;display:flex;align-items:center;font:700 18px "Segoe UI",sans-serif}.tick div{flex:1;border-radius:21px;background:#edf2f9;color:#25314b;display:flex;align-items:center;gap:9px;padding:0 12px;font-size:15px;white-space:nowrap;overflow:hidden}.tick em{flex:none;font-style:normal;font-weight:700;font-size:13px;background:#cfe6fa;color:#2569a3;border-radius:8px;padding:2px 8px}
+.bar{position:absolute;inset:auto 0 0;height:32px;background:#071a3d;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:end;padding:0 14px}
+.slide img,.card img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}.slide img{border-radius:20px}
+/* 바로 가기 */
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}.quick a{display:grid;grid-template-columns:48px 1fr;gap:0 14px;align-items:center;padding:18px;border:1px solid #dde6f5;border-radius:18px;font-weight:700}.quick a:hover{border-color:#0d69f5;background:#f5f9ff}.quick i{grid-row:span 2}.quick small{font-size:14px;font-weight:500;color:#44546f;line-height:1.4}
+section.sec{padding-top:clamp(64px,8vw,112px)}.sec h2{font-size:clamp(28px,3.4vw,42px);text-align:center;margin-bottom:clamp(26px,3.4vw,44px);text-wrap:balance}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px}.card{border:1px solid #dde6f5;border-radius:22px;overflow:hidden}.card>div:last-child{padding:26px 28px 30px}.card h3{font-size:25px}.card p{color:#44546f;margin:8px 0 22px}.pic{background:#a8f0ff;aspect-ratio:1200/630;display:grid;align-items:center;padding:0 9%}.pic .pc{padding:8px;border-radius:16px}.pic .desk{aspect-ratio:16/7.6}
+/* 활용 */
+.tips{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px}.tip{border-radius:22px;padding:28px;min-height:230px;background:#eaf1ff;display:flex;flex-direction:column}.tip h3{font-size:22px}.tip p{margin-top:8px;font-size:16px}.tip>div{margin-top:auto;padding-top:22px}
+.tip.a{grid-row:span 2;background:#0a4cc0;color:#fff}.tip.a h3{font-size:30px}.tip.b{background:#a8f0ff;color:#07254f}.tip.n{background:#071a3d;color:#fff}
+.big{font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:1}.dots{display:flex;gap:8px}.dots s{width:34px;height:34px;border-radius:50%;border:3px solid #fff}.chips{display:flex;flex-wrap:wrap;gap:7px;font-size:15px}.chips span{background:#fff;border-radius:99px;padding:5px 13px}.chips .on{background:#0d69f5;color:#fff}
+.week{display:flex;gap:6px}.week span{flex:1;max-width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#12295a;color:#9db3da;font-weight:600}.week .on{background:#a8f0ff;color:#07254f;font-weight:800}
+/* 공지 */
+.board{max-width:940px;margin:auto;border-top:2px solid #0b1b3a}details{border-bottom:1px solid #d5e0f3}summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:104px 1fr 24px;gap:14px;align-items:center;padding:20px 6px;font-weight:650;font-size:18px}summary::-webkit-details-marker{display:none}summary span{font-size:15px;color:#0a4cc0}summary:after{content:"+";font-size:26px;line-height:1;font-weight:400}[open]>summary:after{content:"−"}
+details>div{padding:0 6px 24px 124px;color:#44546f}.upd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(26px,5vw,72px);background:#0a4cc0;color:#fff;border-radius:26px;padding:clamp(26px,4.5vw,60px);align-items:center}.sec .upd h2{text-align:left;margin-bottom:12px}.upd p{margin-bottom:26px;font-size:18px;text-wrap:balance}.log{background:#fff;color:#0b1b3a;border-radius:18px;padding:26px 28px}.log h3{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:10px}.log small{font-size:14px;letter-spacing:0;background:#a8f0ff;color:#07254f;border-radius:99px;padding:3px 11px}.log li{padding:12px 0 12px 28px;border-top:1px solid #d5e0f3;position:relative;font-weight:500}.log li:before{content:"";position:absolute;left:3px;top:18px;width:14px;height:13px;background:#0d69f5;clip-path:polygon(100% 0,0 45%,42% 100%)}
+footer{background:#071a3d;color:#b9c8e6;margin-top:clamp(64px,8vw,112px);font-size:15px}footer .in{padding-block:44px;display:flex;flex-wrap:wrap;gap:22px 34px;align-items:center;justify-content:space-between}footer ul{display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600}footer li a:hover{color:#fff}footer p{flex-basis:100%;border-top:1px solid #1c3568;padding-top:22px}
+@media(max-width:900px){.quick{grid-template-columns:1fr 1fr}.tips{grid-template-columns:1fr 1fr}.tip.a{grid-row:auto;grid-column:1/-1}}
+@media(max-width:760px){.upd{grid-template-columns:minmax(0,1fr)}.log{padding:20px}.note{font-size:14px}.head{grid-template-columns:1fr auto;height:66px}.logo svg{height:36px}#open{display:grid;place-items:center;width:46px;height:46px}#open svg{width:24px;height:24px}
+.menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:8px 14px 18px;border-bottom:1px solid #dde6f5;box-shadow:0 18px 30px #071a3d1f}.menu.on{display:flex}.sub{position:static;translate:none;width:auto;visibility:visible;opacity:1;padding:0}.sub ul{border:0;box-shadow:none;padding:0}.menu>li>button svg{display:none}
+.slide .in{grid-template-columns:minmax(0,1fr);height:560px;gap:20px;align-content:center;padding-bottom:74px}.slide .in>:last-child{order:-1}.slide .bird{height:170px}.slide p{font-size:17px;margin:10px 0 18px}.tick{height:42px}.tick b{font-size:15px;padding:0 11px}.tick div{font-size:13px}.ctl{bottom:18px}
+.cards{grid-template-columns:minmax(0,1fr)}.quick a{grid-template-columns:40px 1fr;padding:14px;gap:0 10px;font-size:16px}.quick i.ic{width:40px;height:40px}.quick small{font-size:13px}summary{grid-template-columns:1fr 24px;gap:2px 14px;font-size:17px}summary span{grid-column:1/-1}details>div{padding-left:6px}footer p{font-size:14px;letter-spacing:-.01em}}
+@media(max-width:560px){.tips{grid-template-columns:minmax(0,1fr)}.tip{min-height:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{transition:none}}
 </style>
 </head>
 <body>
-<h1 class="logo">BYTAION</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="crease" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><path fill="#fff" fill-opacity=".07" d="M1200 0 620 420 740 0z"/><path fill="#071a3d" fill-opacity=".09" d="M1200 0v700H905z"/><path fill="#071a3d" fill-opacity=".06" d="M0 0 420 700H0z"/><path fill="#fff" fill-opacity=".05" d="M0 0 620 420 740 700H420z"/></symbol>
+<symbol id="gil" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#0d69f5"/><rect x="7" y="16" width="34" height="16" rx="8" fill="#fff"/><circle cx="15" cy="24" r="5" fill="#0a4cc0"/><path stroke="#a6c6ff" stroke-width="3" stroke-linecap="round" d="M24 24h11"/></symbol>
+<symbol id="rival" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#0a4cc0"/><path fill="#a8f0ff" d="M9 15h13v18H9z"/><path fill="#fff" d="M26 15h13v18H26z"/><path fill="#071a3d" d="M12 21h3v3h-3zM18 21h3v3h-3zM28 21h3v3h-3zM34 21h3v3h-3zM12 28h7v2h-7zM29 28h7v2h-7z"/></symbol>
+<symbol id="news" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#a8f0ff"/><path fill="#0a4cc0" d="M11 20v9h6l14 8V12L17 20z"/><path fill="none" stroke="#0a4cc0" stroke-width="3" stroke-linecap="round" d="M36 20q3 4 0 9"/></symbol>
+<symbol id="help" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#a6c6ff"/><path fill="none" stroke="#0a4cc0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24 11v17M16 21l8 8 8-8M13 37h22"/></symbol>
+<symbol id="down" viewBox="0 0 10 7"><path fill="currentColor" d="M0 0h10L5 7z"/></symbol>
+</svg>
+<div class="note" id="note"><a href="#update"><b>업데이트</b>GiL-news 1.2.0, 곧 공개합니다</a><button aria-label="알림 닫기">×</button></div>
+<header><div class="head"><a class="logo" href="#" aria-label="BYTAION 처음으로"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 338 80" aria-hidden="true"><g transform="scale(.367) translate(-198 -19)"><path fill="#6f97e0" d="M200 47 275 112 301 210z"/><path fill="#0a4cc0" d="M414 21 288 115 315 235z"/><path fill="#1ba8e6" d="M414 132 331 179 375 235z"/></g><svg x="96" y="23.5" width="241" height="33" viewBox="0 0 241 33"><g fill="none" stroke="#0a4cc0" stroke-miterlimit="10"><path stroke-width="6" d="M3.0 3.0H22.75a6.75 6.75 0 0 1 0 13.5H3.0M22.75 16.5a6.75 6.75 0 0 1 0 13.5H3.0V0M36-1 53 18 70-1M53 17V33"/><path stroke-width="6" d="M73 3.0h31M88.5 3.0V33M102.5 36 122 1.5 141.5 36M150 0V33"/><rect stroke-width="6" x="162.5" y="3.0" width="37" height="27" rx="13.5"/><path stroke-width="6" d="M212.0 33V5L238.0 28V0"/></g></svg></svg></a>
+<ul class="menu" id="menu"><li><button id="prog" aria-expanded="false" aria-controls="sub">프로그램<svg aria-hidden="true"><use href="#down"/></svg></button><div class="sub" id="sub"><ul>
+<li><a href="#tips"><i class="ic"><svg><use href="#gil"/></svg></i>길뉴스<small>공개 준비 중</small></a></li><li><a href="rival/"><i class="ic"><svg><use href="#rival"/></svg></i>수학라이벌<small>대결하며 배우는 게임</small></a></li></ul></div></li>
+<li><a href="#tips">활용 방법</a></li><li><a href="#update">업데이트</a></li><li><a href="#notice">공지사항</a></li></ul>
+<button id="open" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true" style="rotate:none"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
 <main>
-<!-- 새 게임은 폴더를 하나 만들어 올리고, 아래 section 한 덩어리를 복사해 주소, 그림, 이름을 바꾼다 -->
-<section class="game">
-<picture><source media="(max-aspect-ratio:4/5)" srcset="img/tall.jpg"><img src="img/wide.jpg" alt="활, 석궁, 로켓포를 든 블록 캐릭터 세 명이 아파트 단지에서 겨루는 모습"></picture>
-<div class="txt"><div><h2><span>수호천사의</span> <span>수학라이벌</span></h2><p>3D로 대결하고, 수학과 영어 문제를 풀어요. 설치 없이 바로!</p></div><a class="go" href="rival/">게임하기</a></div>
-</section>
-<div class="ways">
-<div><img src="img/battle.jpg" alt="" loading="lazy"><h3>친구와 온라인 대결</h3><p>1:1부터 5:5 팀전까지. 모두 같은 문제를 풀어요.</p></div>
-<div><img src="img/town.jpg" alt="" loading="lazy"><h3>혼자 하는 은하리 탐험</h3><p>101동부터 108동까지 미션을 하나씩 깨요.</p></div>
-<div><img src="img/stairs.jpg" alt="" loading="lazy"><h3>34층 계단 결승</h3><p>방향을 틀리면 1층부터 다시! 먼저 오르면 승리해요.</p></div>
-</div>
+<div class="show" id="show" role="region" aria-roledescription="넘어가는 배너" aria-label="소개"><div class="track" id="track">
+<div class="slide"><svg aria-hidden="true"><use href="#crease"/></svg><div class="in"><div><h1>내가 직접 켜고 만드는 <span style="white-space:nowrap">나의 세계</span></h1><p>BYTAION은 매일 쓰는 PC 프로그램과 함께 배우는 게임을 만듭니다.</p><a class="btn" href="#programs">프로그램 보기</a></div><div class="bird"><svg xmlns="http://www.w3.org/2000/svg" viewBox="198 19 218 218" aria-hidden="true"><path fill="#a6c6ff" d="M200 47 275 112 301 210z"/><path fill="#fff" d="M414 21 288 115 315 235z"/><path fill="#a8f0ff" d="M414 132 331 179 375 235z"/></svg></div></div></div>
+<div class="slide c"><svg aria-hidden="true"><use href="#crease"/></svg><div class="in"><div><h2>눈치 보지 말고, 뉴스 보기</h2><p>PC 화면 어디에 둬도, 언제든 세상의 모든 이야기를 볼 수 있습니다.</p><a class="btn d" href="#tips">길뉴스 미리 보기</a></div><div class="pc" role="img" aria-label="PC 화면 위에 뉴스와 날씨가 한 줄로 떠 있는 예시"><div class="desk"><svg aria-hidden="true"><use href="#crease"/></svg><div class="tick"><b>GiL</b><div><em>날씨</em>금 맑음 3/11° ┃ 토 구름많음 1/9° ┃ 일 눈 -2/4°</div></div><div class="bar">오후 1:00</div></div></div></div></div>
+<div class="slide g"><svg aria-hidden="true"><use href="#crease"/></svg><div class="in"><div><h2>대결하면서 배우는 수학과 영어</h2><p>3D 대결도 하고 수학, 영어 문제도 푸는 수호천사의 수학라이벌입니다.</p><a class="btn" href="rival/">게임하기</a></div><img src="rival/share.jpg" alt="수호천사의 수학라이벌 게임 화면"></div></div>
+</div><div class="ctl"><div class="in"><button id="prev" aria-label="이전 배너"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 3 5 8l5 5"/></svg></button><span id="num">1 / 3</span><button id="stop" aria-label="자동 넘김 멈추기"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button><button id="next" aria-label="다음 배너"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 3 5 5-5 5"/></svg></button></div></div></div>
+<div class="in quick"><a href="#tips"><i class="ic"><svg><use href="#gil"/></svg></i>길뉴스<small>공개 준비 중</small></a><a href="rival/"><i class="ic"><svg><use href="#rival"/></svg></i>수학라이벌<small>3D 대결 학습 게임</small></a><a href="#notice"><i class="ic"><svg><use href="#news"/></svg></i>공지사항<small>안내와 새 소식</small></a><a href="#update"><i class="ic"><svg><use href="#help"/></svg></i>업데이트<small>새 버전에서 바뀐 점</small></a></div>
+<section class="sec in" id="programs"><h2>바로 켜서 쓰는 BYTAION 프로그램</h2><div class="cards">
+<!-- 새 프로그램은 아래 <article> 한 덩어리를 복사해 주소, 그림, 글을 바꾼다 -->
+<article class="card"><div class="pic"><div class="pc" role="img" aria-label="PC 화면 위에 뉴스와 날씨가 한 줄로 떠 있는 예시"><div class="desk"><svg aria-hidden="true"><use href="#crease"/></svg><div class="tick"><b>GiL</b><div><em>날씨</em>금 맑음 3/11° ┃ 토 구름많음 1/9° ┃ 일 눈 -2/4°</div></div><div class="bar">오후 1:00</div></div></div></div><div><h3>길뉴스</h3><p>언론사 30여 곳의 뉴스와 우리 동네 날씨가 PC 화면 위에서 한 줄로 넘어갑니다.</p><a class="btn d" href="#tips">미리 보기</a></div></article>
+<article class="card"><div><img src="rival/share.jpg" alt=""></div><div><h3>수호천사의 수학라이벌</h3><p>친구와 3D로 대결하고 수학, 영어 문제도 풉니다. 설치 없이 바로 할 수 있습니다.</p><a class="btn d" href="rival/">게임하기</a></div></article></div></section>
+<section class="sec in" id="tips"><h2>길뉴스, 이렇게 써 보세요</h2><div class="tips">
+<div class="tip a"><h3>보고 싶은 자리에 끌어다 두세요</h3><p>작업 표시줄 위에도, 화면 맨 위에도 둘 수 있습니다.</p><div><div class="tick" style="position:static;height:48px"><b>GiL</b><div><em>경제지</em>전통시장 온라인 주문, 1년 새 크게 늘어</div></div></div></div>
+<div class="tip"><h3>언론사를 골라 보세요</h3><p>원하는 곳만 켜 두면 됩니다.</p><div class="chips"><span class="on">경제지</span><span>방송사</span><span class="on">IT, 과학</span><span class="on">구글 트렌드</span></div></div>
+<div class="tip b"><h3>테마를 바꿔 보세요</h3><p>16가지 중에서 고릅니다.</p><div class="dots"><s style="background:#e4ebf5"></s><s style="background:#343945"></s><s style="background:#d81b60"></s><s style="background:#2c6a40"></s><s style="background:#ff7a3d"></s></div></div>
+<div class="tip n"><h3>업데이트는 맡겨 두세요</h3><p>매주 목요일 오후 1시에 확인합니다.</p><div class="week"><span>월</span><span>화</span><span>수</span><span class="on">목</span><span>금</span></div></div>
+<div class="tip"><h3>새 뉴스만 보세요</h3><p>이 시간이 지난 뉴스는 자동으로 빠집니다.</p><div class="big">20시간</div></div></div></section>
+<section class="sec in" id="update"><div class="upd"><div><h2>업데이트</h2><p>길뉴스는 매주 목요일 오후 1시에 새 버전을 확인해 스스로 바뀝니다.</p></div>
+<div class="log"><h3>길뉴스 1.2.0<small>공개 준비 중</small></h3><ul><li>새 버전이 나오면 목요일 오후 1시에 자동으로 업데이트됩니다.</li><li>언론사명과 제목이 한 줄로 부드럽게 넘어갑니다.</li><li>소프트 글라스 테마 2종과 구글 트렌드를 추가했습니다.</li><li>20시간이 지난 뉴스와 연결되지 않는 언론사는 자동으로 빠집니다.</li></ul></div></div></section>
+<section class="sec in" id="notice"><h2>공지사항</h2><div class="board">
+<details open><summary><span>길뉴스</span>"Windows의 PC 보호" 창이 나올 때</summary><div>서명이 없는 프로그램이라 나오는 안내입니다. 이 홈페이지에서 받은 파일이 맞는지 확인한 뒤 추가 정보, 실행을 차례로 누르세요.</div></details>
+<details><summary><span>수학라이벌</span>영어 문제도 풀 수 있습니다</summary><div>수학뿐 아니라 영어 문제로도 대결할 수 있습니다.</div></details></div></section>
 </main>
-<footer>© 2026 BYTAION. All rights reserved.</footer>
+<footer><div class="in"><a class="logo" href="#" aria-label="BYTAION 처음으로"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 338 80" aria-hidden="true"><g transform="scale(.367) translate(-198 -19)"><path fill="#a6c6ff" d="M200 47 275 112 301 210z"/><path fill="#fff" d="M414 21 288 115 315 235z"/><path fill="#a8f0ff" d="M414 132 331 179 375 235z"/></g><svg x="96" y="23.5" width="241" height="33" viewBox="0 0 241 33"><g fill="none" stroke="#fff" stroke-miterlimit="10"><path stroke-width="6" d="M3.0 3.0H22.75a6.75 6.75 0 0 1 0 13.5H3.0M22.75 16.5a6.75 6.75 0 0 1 0 13.5H3.0V0M36-1 53 18 70-1M53 17V33"/><path stroke-width="6" d="M73 3.0h31M88.5 3.0V33M102.5 36 122 1.5 141.5 36M150 0V33"/><rect stroke-width="6" x="162.5" y="3.0" width="37" height="27" rx="13.5"/><path stroke-width="6" d="M212.0 33V5L238.0 28V0"/></g></svg></svg></a><ul><li><a href="#tips">길뉴스</a></li><li><a href="rival/">수학라이벌</a></li><li><a href="#update">업데이트</a></li><li><a href="#notice">공지사항</a></li></ul><p>Copyright © 2026 BYTAION by GiL. All rights reserved.</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),wide=matchMedia('(min-width:761px)');
+$('note').querySelector('button').onclick=()=>{$('note').hidden=true};
+// 프로그램 메뉴: 마우스를 올리거나 누르면 열림
+const p=$('prog'),li=p.parentElement,set=v=>p.setAttribute('aria-expanded',v);
+li.onpointerenter=e=>{if(e.pointerType==='mouse'&&wide.matches)set(true)};li.onpointerleave=e=>{if(e.pointerType==='mouse')set(false)};
+p.onclick=e=>{set(e.detail&&e.pointerType==='mouse'?true:p.getAttribute('aria-expanded')!=='true')};li.addEventListener('focusout',e=>{if(!li.contains(e.relatedTarget))set(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});addEventListener('pointerdown',e=>{if(!li.contains(e.target))set(false)});
+$('open').onclick=()=>$('open').setAttribute('aria-expanded',$('menu').classList.toggle('on'));$('menu').onclick=e=>{if(e.target.closest('a')){$('menu').classList.remove('on');$('open').setAttribute('aria-expanded',false)}};
+// 큰 배너
+const S=[...$('track').children];let n=0,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches,hold=false;
+const go=k=>{n=(k+S.length)%S.length;$('track').style.transform=`translateX(${-100*n}%)`;$('num').textContent=`${n+1} / ${S.length}`;S.forEach((s,i)=>s.inert=i!==n)};
+const icon=()=>{$('stop').setAttribute('aria-label',auto?'자동 넘김 멈추기':'자동 넘김 시작');$('stop').querySelector('path').setAttribute('d',auto?'M4 3h3v10H4zM9 3h3v10H9z':'M5 2.500 13 8l-8 5.500z')};
+$('prev').onclick=()=>go(n-1);$('next').onclick=()=>go(n+1);$('stop').onclick=()=>{auto=!auto;icon()};
+$('show').onpointerenter=()=>hold=true;$('show').onpointerleave=()=>hold=false;$('show').onfocusin=()=>hold=true;$('show').onfocusout=()=>hold=false;
+let x=null;$('track').ontouchstart=e=>x=e.touches[0].clientX;$('track').ontouchend=e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(n-Math.sign(d));hold=false};
+go(0);icon();setInterval(()=>{if(auto&&!hold&&!document.hidden)go(n+1)},6000);
+}</script>
 </body>
 </html>
