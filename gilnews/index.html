@@ -54,13 +54,12 @@ nav svg,footer svg{display:block;height:46px;width:auto}nav a>svg{overflow:visib
 h2{font-size:clamp(30px,4.4vw,50px);margin-bottom:clamp(24px,3vw,40px)}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .grid article{grid-column:span 2;border-radius:20px;padding:30px;background:#eaf1ff;display:flex;flex-direction:column;gap:8px;min-height:270px}
-.grid .w{grid-column:span 4}.grid .o{background:#0a4cc0;color:#fff}.grid .y{grid-column:1/-1;background:#a8f0ff;color:#07254f}
+.grid .w{grid-column:1/-1;min-height:0}.grid .y{grid-column:1/-1;background:#a8f0ff;color:#07254f}
 h3{font-size:25px}.grid p{max-width:30em;text-wrap:pretty}
 .pic{margin-top:auto;padding-top:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border-radius:99px;padding:6px 14px;font-size:15px;background:#fff;color:#44546f}.chips .on{background:#0d69f5;color:#fff}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
 .days div{background:#fff;border-radius:14px;padding:10px 0}.days b{display:block;font-size:17px}
-.num{font-size:clamp(60px,7vw,84px);font-weight:800;letter-spacing:-.05em;line-height:1}
 /* 자리 옮겨 보기 */
 .pl-tipa{border-radius:22px;background:#0a4cc0;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(22px,3.4vw,44px)}.pl-tipa h3{font-size:clamp(26px,2.8vw,34px)}.pl-tipa>div>p{margin-top:12px}
 .pl-spots{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.pl-spots button{border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;background:#ffffff24;font-weight:650;font-size:16px}.pl-spots button:hover{background:#ffffff3d}.pl-spots [aria-pressed=true]{background:#a8f0ff;color:#07254f}
@@ -120,7 +119,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;al
 <section class="band"><div class="in"><h2>보고 싶은 소식만, 한 줄로</h2><div class="grid">
 <article class="w"><h3>언론사 15곳을 골고루</h3><p>원하는 곳만 켜 두면 한 곳에 치우치지 않게 섞어서 보여 줍니다. 제목을 누르면 언론사의 원문이 열리고, 관심 분야를 누르거나 사이트 이름으로 찾아 추가할 수도 있습니다.</p>
 <div class="pic chips"><span class="on">종합 일간지</span><span class="on">경제지</span><span>방송사</span><span class="on">IT, 과학</span><span class="on">지역 언론</span><span>영자지</span></div></article>
-<article class="o"><h3>오래된 뉴스는 빼고</h3><p>올라온 지 20시간이 지난 뉴스는 보여 주지 않습니다.</p><div class="pic num">20시간</div></article>
 <article class="w y"><h3>우리 동네 일주일 날씨</h3><p>동네 이름을 직접 입력합니다. 위치를 추적하지 않습니다.</p><div class="pic days"><div>금<b>3/11°</b>맑음</div><div>토<b>1/9°</b>구름</div><div>일<b>-2/4°</b>눈</div><div>월<b>-3/3°</b>흐림</div><div>화<b>-1/6°</b>맑음</div><div>수<b>0/8°</b>맑음</div><div>목<b>2/9°</b>구름</div></div></article>
 </div><p style="font-size:14px;margin-top:16px;color:#44546f">뉴스 제목과 날씨는 예시입니다.</p></div></section>
 <section class="band" style="padding-top:0"><div class="in"><div class="pl-tipa"><div><h3>어디에 두셔도 괜찮습니다</h3><p>화면 맨 위, 보던 페이지 위, 작업 표시줄 위까지. 보고 싶은 자리에 끌어다 두세요.</p>
