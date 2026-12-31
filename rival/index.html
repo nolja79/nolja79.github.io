@@ -80,8 +80,13 @@ button:disabled{opacity:.5;cursor:default}
 #ammo.empty{background:var(--red)}
 #itm{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--yel);color:var(--ink);border-radius:8px;padding:6px 16px;white-space:nowrap}
 .hold{float:right;margin:0;font:700 16px/26px "Noto Sans KR","Malgun Gothic",sans-serif}
-.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.items button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;font-weight:500}.items svg{width:72px}.items strong{font-size:19px}
-@media(max-width:460px){.items{grid-template-columns:1fr}.items svg{width:44px}}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.items button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;font-weight:500}.items svg{width:72px}.items strong{font-size:19px}
+.items .pic{width:84px;height:72px}.pic{object-fit:contain;flex:none}
+#dazz{position:absolute;inset:0;background:#fffdf4;opacity:0;pointer-events:none}
+#tool{position:absolute;left:18px;bottom:96px;display:flex;align-items:center;gap:8px;background:#15181fd0;color:#fff;border-radius:8px;padding:4px 14px 4px 8px;white-space:nowrap;font-weight:700}#tool[hidden]{display:none}#tool .pic{width:42px;height:36px}#tool b{background:var(--yel);color:var(--ink);border-radius:6px;padding:1px 9px}
+body.touch #tool{display:none}body #tG{display:none}body.touch #tG.has{display:grid;right:30px;bottom:calc(192px + var(--b));width:62px;height:62px;background:#15181f99;border-color:var(--yel)}#tG .pic{width:42px;height:38px;pointer-events:none}#tG i{position:absolute;right:-4px;top:-6px;min-width:24px;border-radius:12px;background:var(--yel);color:var(--ink);font:700 15px/24px "Noto Sans KR","Malgun Gothic",sans-serif;padding:0 5px;pointer-events:none}
+.it .pic{width:92px;height:72px;border-radius:8px;background:linear-gradient(#23262f,#5d6472)}.guns button .pic{width:40px;height:30px;vertical-align:middle;margin-right:6px}
+@media(max-width:700px),(max-height:480px){.items{grid-template-columns:repeat(2,1fr)}.items svg{width:44px}.items .pic{width:56px;height:44px}.guns button .pic{display:none}}
 #say{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(36px,8vw,76px);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;opacity:0}
 #hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px var(--red);opacity:0}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at center,#0000 0 32vmin,#000c 32.5vmin);opacity:0}
@@ -243,26 +248,29 @@ body #vs{grid-area:vs!important;min-height:0;position:relative}#vs p{position:ab
    <div class="rw so"><span>화면 방향</span><div class="sg"><button data-view="port">세로</button><button data-view="land">가로</button></div></div>
    <div class="rw tc"><span>발사</span><div class="sg"><button data-ctl="btn">버튼</button><button data-ctl="auto">자동</button></div></div>
    <div class="rw tc"><span>둘러보기 속도</span><div class="sg"><button data-sens="0">느리게</button><button data-sens="1">보통</button><button data-sens="2">빠르게</button></div></div>
+   <div class="rw" id="rlv"><span>그래픽 품질</span><div class="sg"><button data-lv="auto">자동</button><button data-lv="0">낮음</button><button data-lv="1">중간</button><button data-lv="2">높음</button></div></div>
+   <div class="rw" id="rinfo"><span>로딩·fps 표시</span><div class="sg"><button data-info="1">켜기</button><button data-info="0">끄기</button></div></div>
    <div class="rw tc" id="rvib"><span>맞으면 진동</span><div class="sg"><button data-vib="1">켜기</button><button data-vib="0">끄기</button></div></div>
    <div class="rw"><span>화면 크기</span><button id="full">전체 화면</button></div>
    <div class="rw"><span>친구에게 알리기</span><button id="share">주소 보내기</button></div>
    <div class="rw"><span>게임 끝내기</span><button id="exit">닫기</button></div>
-   <div class="rw"><span>게임 버전</span><b>1.0.0</b></div>
+   <div class="rw"><span>게임 버전</span><b>v1.1.0</b></div>
   </div></div></div></div>
-  <footer id="made">Copyright © 2026 BYTAION by GiL. All rights reserved. <span id="ver">v1.0.0</span><span id="cnt" hidden></span></footer>
+  <footer id="made">Copyright © 2026 BYTAION by GiL. All rights reserved. <span id="ver">v1.1.0</span><span id="cnt" hidden></span></footer>
 </div>
 <div id="hud" hidden>
   <div id="scope"></div><div id="hurt"></div>
   <div class="team a"><span>나</span><div class="bar"><i id="hpA"></i></div></div>
   <div id="score" class="big"></div>
   <div class="team b"><span id="rn"></span><div class="bar"><i id="hpB"></i></div></div>
-  <div id="cross"></div><div id="hitm" class="big"></div><div id="say" class="big" role="status"></div>
-  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="goal" hidden></div><div id="itm" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
+  <div id="dazz"></div><div id="cross"></div><div id="hitm" class="big"></div><div id="say" class="big" role="status"></div>
+  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="goal" hidden></div><div id="itm" hidden></div><div id="tool" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
   <div id="lz" class="tc"><div id="stick"><i></i></div></div>
   <button class="tb tc" id="tF" aria-label="발사"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="27"/><path d="M50 6v26M50 68v26M6 50h26M68 50h26"/></svg></button>
   <button class="tb tc" id="tJ" aria-label="점프"><svg viewBox="0 0 100 100"><path d="M50 88V16M20 46l30-32 30 32"/></svg></button>
   <button class="tb tc" id="tD" aria-label="돌진"><svg viewBox="0 0 100 100"><path d="M16 20l30 30-30 30M52 20l30 30-30 30"/></svg></button>
   <button class="tb tc" id="tZ" aria-label="조준"><svg viewBox="0 0 100 100"><circle cx="42" cy="42" r="28"/><path d="M63 63l27 27M42 30v24M30 42h24"/></svg></button>
+  <button class="tb tc" id="tG" aria-label="던지기"></button>
   <button class="tb tc" id="tP">멈춤</button>
 </div>
 <div id="fn" hidden><div id="fns"><div id="fnwho"></div><div id="fnbar" aria-hidden="true"></div><div id="fnsay" class="big" aria-live="polite"></div></div><section id="fnp"><div class="fh"><b id="fnno"></b><span id="fnt"></span><button id="quit">그만하기</button></div><div id="fnq"></div><div id="fna"></div></section></div>
@@ -270,10 +278,15 @@ body #vs{grid-area:vs!important;min-height:0;position:relative}#vs p{position:ab
 <script>
 (()=>{
 const add=(u,ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.append(s)};
-const math=()=>add('math.js',()=>loadPacks(()=>add('game.js')));
+/* 게임이 뜬 뒤: 걸린 시간을 적고, 재질 사진과 선명한 하늘(KTX2)을 받아 끼운다 */
+const LT=window.LOADT={zero:(()=>{try{if(/[?&]in=1/.test(location.search)&&parent!==window)return parent.LT0||parent.performance.timeOrigin}catch(e){}return window.LT0||performance.timeOrigin})(),ready:0,full:0},now=()=>performance.timeOrigin+performance.now();
+const after=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.ready=now();add('info.js');if(typeof PBR!='undefined'&&PBR.ok)add('ktx2.js',()=>add('pbr_tex.js',()=>PBR.tex().then(()=>{if(PBR.texAt)LT.full=now()})))}))};
+/* 모든 파일을 미리 함께 받아 둔다. 실행은 아래 차례대로 한다 */
+const early=()=>{for(const u of ['three.min.js','math.js','pack1.js','pack2.js','pack3.js','postprocessing.min.js','post.js','pbr_env.js','pbr.js','graphics.js','three.quarks.min.js','fx.js','phys.js','arms.js','arms_img.js','game.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=u;document.head.append(l)}};
+const math=()=>add('math.js',()=>loadPacks(()=>{const g3=()=>add('game.js',after),g2=()=>add('arms_img.js',g3,g3),g1=()=>add('arms.js',g2,g2),g0=()=>add('phys.js',g1,g1),x=()=>add('fx.js',g0,g0),g=()=>add('three.quarks.min.js',x,g0),v=()=>add('graphics.js',g,g),b=()=>add('pbr.js',v,g),d=()=>add('pbr_env.js',b,g),p=()=>add('post.js',d,d);add('postprocessing.min.js',p,d)}));
 const here=location.href.split(/[?#]/)[0],code=(/[?&#]r=?(\d{6})/.exec(location.search+location.hash)||[])[1];if(code)history.replaceState(null,'',here+(/[?&]in=1/.test(location.search)?'?in=1':'')+'#r'+code);
 const go=()=>{
-if(window!==top||/[?&]in=1/.test(location.search)||!matchMedia('(pointer:coarse)').matches)return add('three.min.js',math,()=>add('https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js',math));
+if(window!==top||/[?&]in=1/.test(location.search)||!matchMedia('(pointer:coarse)').matches)return early(),add('three.min.js',math,()=>add('https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js',math));
 let v='';try{v=localStorage.getItem('math-rival-view')||''}catch(e){}
 document.body.innerHTML='<div id="shell"><iframe id="play" title="수호천사의 수학라이벌" allow="fullscreen; clipboard-write; web-share; autoplay"></iframe></div>';
 const box=document.getElementById('shell'),f=document.getElementById('play');f.src=location.href.split(/[?#]/)[0]+'?in=1'+location.hash;
@@ -290,7 +303,7 @@ const ua=navigator.userAgent,ka=/KAKAOTALK/i.test(ua),an=/Android/i.test(ua);let
 if(window!==top||stay||!(ka||/NAVER\(inapp|Instagram|FBAN|FBAV| Line\//i.test(ua)))return go();
 const url=here+(code?'?r='+code:''),k=()=>{if(ka)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url)},out=()=>{if(an){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')+';end'}else k()},dflt=()=>{if(ka)k();else location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end'};
 const w=document.createElement('div');w.id='inapp';w.innerHTML='<h1>수호천사의 수학라이벌</h1><p>'+(ka?'카카오톡':'이 앱')+' 안에서는 화면이 작게 나와요.<br>어디에서 할지 골라 주세요!</p>'+(ka||an?'<button class="go" id="xo">'+(an?'크롬으로':'사파리로')+' 열기</button>':'')+(an?'<button id="xd">휴대폰 기본 인터넷으로 열기</button>':'')+'<button id="xs">그냥 여기서 할래요</button><p class="how">버튼이 안 되면 화면의 '+(an?'<b>⋮ 메뉴</b>에서 <b>다른 브라우저로 열기</b>':'<b>공유 버튼</b>에서 <b>Safari로 열기</b>')+'를 눌러 주세요.</p>';document.body.append(w);
-const xo=document.getElementById('xo');if(xo)xo.onclick=out;const xd=document.getElementById('xd');if(xd)xd.onclick=dflt;document.getElementById('xs').onclick=()=>{try{sessionStorage.setItem('mr-stay','1')}catch(e){}w.remove();go()};
+const xo=document.getElementById('xo');if(xo)xo.onclick=out;const xd=document.getElementById('xd');if(xd)xd.onclick=dflt;document.getElementById('xs').onclick=()=>{try{sessionStorage.setItem('mr-stay','1')}catch(e){}window.LT0=now();w.remove();go()};
 })();
 </script>
 </body>
