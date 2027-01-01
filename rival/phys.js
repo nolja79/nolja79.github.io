@@ -36,10 +36,10 @@ const roll=p=>p.sw&&!calm?lim(-(p.sw.x*Math.cos(p.yaw)-p.sw.z*Math.sin(p.yaw))*.
 const read=a=>Array.isArray(a)&&a.length==3&&a.every(Number.isFinite)?[lim(a[0],MAX),Math.max(0,Math.min(5,a[1])),lim(a[2],MAX)]:null;
 
 const stairs=(L,X,way,DX,DY,big)=>{if(!R)return null;const q=new R.World(V(0,-1,0)),top=X.length-1,H=.95,M=new Map();
- const fix=(x,y,z,a,b,c)=>q.createCollider(R.ColliderDesc.cuboid(a,b,c).setTranslation(x,y,z).setRestitution(.4).setFriction(.7).setCollisionGroups(grp(1,6)));
- fix(0,-1,0,40,1,30);fix(0,DY*top/2,-3.4,9,DY*top/2+3,1.5);for(let i=1;i<=top;i++){const l=big.includes(i);fix(X[i]*DX,i*DY-.17,.1,l?1.5:.65,.17,l?1.45:1.25)}
+ const fix=(x,y,z,a,b,c,m=1)=>q.createCollider(R.ColliderDesc.cuboid(a,b,c).setTranslation(x,y,z).setRestitution(.4).setFriction(.7).setCollisionGroups(grp(m,6)));
+ fix(0,-1,0,40,1,30,9);fix(0,DY*top/2,-3.4,9,DY*top/2+3,1.5);for(let i=1;i<=top;i++){const l=big.includes(i);fix(X[i]*DX,i*DY-.17,.1,l?1.5:.65,.17,l?1.45:1.25)}
  const at=(p,i)=>[i?X[i]*DX:p.x,i*DY];
- const stand=(p,i)=>{const o=M.get(p);if(o)q.removeRigidBody(o.b);const[x,y]=at(p,i),b=q.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x,y+H,p.z).enabledTranslations(true,true,false).lockRotations().setGravityScale(24).setCcdEnabled(true)),c=q.createCollider(R.ColliderDesc.cuboid(.28,H,.2).setRestitution(0).setFriction(0).setCollisionGroups(grp(2,1)),b),n={b,c,i,hop:false,t:0,sq:0,sv:0};M.set(p,n);p.v=i;return n};
+ const stand=(p,i)=>{const o=M.get(p);if(o)q.removeRigidBody(o.b);const[x,y]=at(p,i),b=q.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x,y+H,p.z).enabledTranslations(true,true,false).lockRotations().setGravityScale(24).setCcdEnabled(true)),c=q.createCollider(R.ColliderDesc.cuboid(.28,H,.2).setRestitution(0).setFriction(0).setCollisionGroups(grp(2,i?1:8)),b),n={b,c,i,hop:false,t:0,sq:0,sv:0};M.set(p,n);p.v=i;return n};
  for(const p of L)stand(p,0);
  const jump=(p,o,h)=>{const d=p.s-o.i,T=d>1?Math.max(.06,HOP/d):HOP,e=.1+1.1*T,a=at(p,o.i),b=at(p,o.i+1),t=o.b.translation(),up=b[1]+H-t.y+e,k=Math.sqrt(up)+Math.sqrt(e),g=2*k*k/(T*T);
   Object.assign(o,{hop:true,t:0,T,g});o.c.setCollisionGroups(grp(2,0));o.b.setGravityScale(g,true);o.b.setLinvel(V((b[0]-t.x)/T,Math.sqrt(2*g*up)+g*h/2,0),true)};

@@ -85,6 +85,11 @@ button:disabled{opacity:.5;cursor:default}
 #dazz{position:absolute;inset:0;background:#fffdf4;opacity:0;pointer-events:none}
 #tool{position:absolute;left:18px;bottom:96px;display:flex;align-items:center;gap:8px;background:#15181fd0;color:#fff;border-radius:8px;padding:4px 14px 4px 8px;white-space:nowrap;font-weight:700}#tool[hidden]{display:none}#tool .pic{width:42px;height:36px}#tool b{background:var(--yel);color:var(--ink);border-radius:6px;padding:1px 9px}
 body.touch #tool{display:none}body #tG{display:none}body.touch #tG.has{display:grid;right:30px;bottom:calc(192px + var(--b));width:62px;height:62px;background:#15181f99;border-color:var(--yel)}#tG .pic{width:42px;height:38px;pointer-events:none}#tG i{position:absolute;right:-4px;top:-6px;min-width:24px;border-radius:12px;background:var(--yel);color:var(--ink);font:700 15px/24px "Noto Sans KR","Malgun Gothic",sans-serif;padding:0 5px;pointer-events:none}
+#wb{position:absolute;top:74px;right:max(12px,calc(50vw - 520px));display:flex;gap:6px}#wb button{position:relative;pointer-events:auto;touch-action:none;width:76px;height:62px;min-height:0;padding:3px 2px;border:3px solid #ffffff70;border-radius:10px;background:#15181fa8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 12px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif}#wb button.on{border-color:var(--yel);background:#15181fe6}#wb .pic{width:48px;height:34px;pointer-events:none}#wb span{max-width:100%;overflow:hidden;white-space:nowrap;pointer-events:none}#wb i{position:absolute;left:3px;top:2px;font-style:normal;background:#ffffffd0;color:var(--ink);border-radius:4px;padding:0 5px;pointer-events:none}#wb .on i{background:var(--yel)}body.touch #wb i{display:none}
+@media(max-width:820px){#wb{gap:5px}#wb button{width:62px;height:54px;font-size:11px}#wb .pic{width:42px;height:28px}}
+@media(max-width:820px) and (orientation:portrait){body.touch #wb{top:168px}body.touch.st #goal{top:230px!important}}
+@media(max-height:480px) and (orientation:landscape){#wb{top:62px}#wb button{width:62px;height:50px;font-size:11px}#wb .pic{width:40px;height:26px}body.touch.st #wb{top:106px}body.touch.st:not(.stf) #wb{top:8px}}
+@media(max-height:375px) and (orientation:landscape){#wb button{height:40px}#wb .pic{height:18px}}
 .it .pic{width:92px;height:72px;border-radius:8px;background:linear-gradient(#23262f,#5d6472)}.guns button .pic{width:40px;height:30px;vertical-align:middle;margin-right:6px}
 @media(max-width:700px),(max-height:480px){.items{grid-template-columns:repeat(2,1fr)}.items svg{width:44px}.items .pic{width:56px;height:44px}.guns button .pic{display:none}}
 #say{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(36px,8vw,76px);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;opacity:0}
@@ -254,9 +259,9 @@ body #vs{grid-area:vs!important;min-height:0;position:relative}#vs p{position:ab
    <div class="rw"><span>화면 크기</span><button id="full">전체 화면</button></div>
    <div class="rw"><span>친구에게 알리기</span><button id="share">주소 보내기</button></div>
    <div class="rw"><span>게임 끝내기</span><button id="exit">닫기</button></div>
-   <div class="rw"><span>게임 버전</span><b>v1.1.0</b></div>
+   <div class="rw"><span>게임 버전</span><b>v1.2.0</b></div>
   </div></div></div></div>
-  <footer id="made">Copyright © 2026 BYTAION by GiL. All rights reserved. <span id="ver">v1.1.0</span><span id="cnt" hidden></span></footer>
+  <footer id="made">Copyright © 2026 BYTAION by GiL. All rights reserved. <span id="ver">v1.2.0</span><span id="cnt" hidden></span></footer>
 </div>
 <div id="hud" hidden>
   <div id="scope"></div><div id="hurt"></div>
@@ -264,7 +269,7 @@ body #vs{grid-area:vs!important;min-height:0;position:relative}#vs p{position:ab
   <div id="score" class="big"></div>
   <div class="team b"><span id="rn"></span><div class="bar"><i id="hpB"></i></div></div>
   <div id="dazz"></div><div id="cross"></div><div id="hitm" class="big"></div><div id="say" class="big" role="status"></div>
-  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="goal" hidden></div><div id="itm" hidden></div><div id="tool" hidden></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
+  <div id="feed" role="status"></div><div id="find" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 34L20 26L5 34Z" fill="#ffd21f" stroke="#15181f" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="goal" hidden></div><div id="itm" hidden></div><div id="tool" hidden></div><div id="wb"></div><div id="myhp">체력<b class="big" id="hpN"></b></div><div id="ammo"><span id="gn"></span><b class="big" id="am"></b></div>
   <div id="lz" class="tc"><div id="stick"><i></i></div></div>
   <button class="tb tc" id="tF" aria-label="발사"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="27"/><path d="M50 6v26M50 68v26M6 50h26M68 50h26"/></svg></button>
   <button class="tb tc" id="tJ" aria-label="점프"><svg viewBox="0 0 100 100"><path d="M50 88V16M20 46l30-32 30 32"/></svg></button>
