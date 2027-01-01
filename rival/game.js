@@ -35,7 +35,8 @@ const KEY='math-rival-5';
 const S={tour:{},coin:0,rp:0,star:{},stat:{},wrong:[],gun:'blaster',guns:['blaster'],shirt:'blue',shirts:['blue'],hair:'brown',hairs:['brown'],unit:0,diff:0,map:'river',mute:false,seen2:false,seen:[],nick:null,fire:'btn',tn:2,vib:true,sens:1,lv:'auto',lo:[],seen3:false,pm:0,np:1,pack:PACKS[0].id,pk:{}};
 const load=d=>{if(d)for(const k in S)if(k in d)S[k]=d[k]};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-if(!['block','river','expo'].includes(S.map))S.map='river';if(!(S.np>=1&&S.np<=5))S.np=1;if(![0,1,2].includes(S.lv))S.lv='auto';
+const PK4=typeof PARKMAP!='undefined'?PARKMAP:null;
+if(!['block','river','expo',...PK4?['park']:[]].includes(S.map))S.map='river';if(!(S.np>=1&&S.np<=5))S.np=1;if(![0,1,2].includes(S.lv))S.lv='auto';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const PK=['star','stat','wrong','unit'];
 const pack=()=>PACKS.find(p=>p.id==S.pack)||PACKS[0];
@@ -67,6 +68,7 @@ const ahead=(()=>{const gl=R3.getContext();if(!PB||!gl.getExtension('KHR_paralle
  const LIST=[['expo river',()=>std({},'plain',true),I,1],['expo river',()=>std({}),I,1],['river',()=>std({flatShading:true}),I,1],['river',()=>std({vertexColors:true,side:D,flatShading:true}),V,0],['river',()=>std({map:T}),N,1],['river',()=>std({map:T,transparent:true}),N,0],
   ['expo',()=>std({map:T,emissiveMap:T,side:D}),N,1],['expo',()=>std({flatShading:true}),N,0],['expo',()=>std({transparent:true}),N,1]];
  if(GX)LIST.push(['river',()=>std({map:T,emissiveMap:T}),N,1],['block',()=>glow('#fff'),I,0],...GX.ahead());
+ if(PK4)LIST.push(['park',()=>std({vertexColors:true}),V,1],['river park',()=>std({map:T,emissiveMap:T}),N,1],['expo river park',()=>std({},'plain',true),I,1],['expo river park',()=>std({}),I,1],['park',()=>lit3(B({fog:false})),I,0],['park',()=>lit3(B({fog:false})),N,0],['park',()=>lit3(B({vertexColors:true})),V,1],['park',()=>B({fog:false,map:T}),N,0]);
  const ts=new THREE.Scene(),geo=new THREE.BufferGeometry(),gv=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(3,3));gv.setAttribute('color',new THREE.Float32BufferAttribute(3,3));
  let one=null;ts.traverseVisible=f=>scene.traverseVisible(f);ts.traverse=f=>f(one);
  const comp=(v,fake)=>{const m=v[1]();one=v[2]==I?new THREE.InstancedMesh(geo,m,1):new THREE.Mesh(v[2]==V?gv:geo,m);if(v[2]==I)one.setColorAt(0,new THREE.Color());one.receiveShadow=!!v[3];ts.fog=scene.fog;ts.environment=scene.environment;Object.assign(gl,fake);try{R3.compile(ts,cam)}finally{for(const k in fake)delete gl[k]}return m};
@@ -82,10 +84,10 @@ const ahead=(()=>{const gl=R3.getContext();if(!PB||!gl.getExtension('KHR_paralle
  return{start:()=>setTimeout(run,600),now:k=>{const L=LIST.filter(v=>v[0].includes(k));L.forEach(v=>v.st||safe(issue,v));L.forEach(v=>v.st==1&&safe(adopt,v))},LIST}})();
 
 let HALF=20,SPAWN=16,BASE=0,water=null,loot=[],lootG=new THREE.Group();let world=new THREE.Group(),boxes=[],pads=[];scene.add(world);
-const buildArena=u=>{mapBuild(u);GX?.map(S.map,world,S.map=='river'?town.lamps:S.map=='expo'?expo.lamps:null)};
+const buildArena=u=>{mapBuild(u);GX?.map(S.map,world,S.map=='river'?town.lamps:S.map=='expo'?expo.lamps:S.map=='park'?park.lamps:null)};
 const mapBuild=u=>{ahead?.now(S.map);lightSet(0);
  scene.remove(world);world=new THREE.Group();scene.add(world);boxes=[];pads=[];pools=[];loot=[];water=null;scene.remove(lootG);lootG=new THREE.Group();scene.add(lootG);
- if(S.map=='river')return buildRiver();if(S.map=='expo')return buildExpo();
+ if(S.map=='river')return buildRiver();if(S.map=='expo')return buildExpo();if(S.map=='park')return buildPark();
  zone=-1;cam.far=300;sun.position.set(-18,34,14);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:.5,far:110});sun.shadow.camera.updateProjectionMatrix();
  HALF=20;SPAWN=16;BASE=0;scene.fog.near=45;scene.fog.far=150;
  const[, , , ,sky,gr,c1,c2]=RV[u];scene.background=new THREE.Color(sky);scene.fog.color.set(sky);if(PB)world.add(PB.sky('day',260,sun.position));
@@ -336,7 +338,7 @@ const buildTown=()=>{
 
 let zoneBag=[],zone=-1,pools=[];
 const nextZone=()=>{if(!zoneBag.length){zoneBag=mix(ZONES.map((_,i)=>i));if(zoneBag[9]==zone)zoneBag.reverse()}return zoneBag.pop()};
-const placeName=()=>S.map=='river'&&zone>=0?ZONES[zone][0]:S.map=='expo'?'엑스포 남문광장':'';
+const placeName=()=>S.map=='river'&&zone>=0?ZONES[zone][0]:S.map=='expo'?'엑스포 남문광장':S.map=='park'?'달빛 놀이공원':'';
 const setZone=k=>{zone=k;let cx,cz;if(k<0){[cx,cz]=PL(741,452);const a=Math.PI+TILT,c=Math.cos(a),s=Math.sin(a);world.rotation.y=a;world.position.set(-cx*c-cz*s,0,cx*s-cz*c)}else{[,cx,cz]=ZONES[k];world.rotation.y=0;world.position.set(-cx,0,-cz)}
  town.sky.position.set(cx,0,cz);town.sky.updateMatrix();
  const near=b=>Math.abs(b.x-cx)<HALF+b.w/2&&Math.abs(b.z-cz)<HALF+b.d/2,sh=b=>({...b,x:b.x-cx,z:b.z-cz});boxes=town.B0.filter(near).map(sh);pools=town.pools.map(sh);
@@ -673,11 +675,14 @@ const buildExpo=()=>{HALF=24;SPAWN=20;BASE=0;zone=-1;const night=isNight();light
  sun.position.set(-46,74,44);Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:220});sun.shadow.camera.updateProjectionMatrix();makeNav();
  mats.edge=mats.edge||new THREE.MeshBasicMaterial({map:canvasTex(8,64,g=>{const a=g.createLinearGradient(0,0,0,64);a.addColorStop(0,'rgba(70,190,255,0)');a.addColorStop(1,'rgba(70,190,255,.5)');g.fillStyle=a;g.fillRect(0,0,8,64)}),transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false});
  for(let i=0;i<4;i++){const a=i*Math.PI/2,l=cube(lootG,glow('#49beff'),HALF*2,.08,.14,Math.sin(a)*HALF,.06,Math.cos(a)*HALF,false);l.rotation.y=a;{const m=new THREE.Mesh(new THREE.PlaneGeometry(HALF*2,2.6),mats.edge);m.position.set(Math.sin(a)*HALF,1.3,Math.cos(a)*HALF);m.rotation.y=a;lootG.add(m)}}
- let seed=930807;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,reach=flow(0,SPAWN),ok=[];for(let i=0;i<nav.n*nav.n;i++)if(reach[i]>=0){const x=(i%nav.n)-HALF+.5,z=Math.floor(i/nav.n)-HALF+.5;if(z>1&&z<HALF-2&&Math.abs(x)<HALF-2&&Math.hypot(x,z-SPAWN)>5)ok.push([x,z])}
+ stock(930807)};
+const stock=seed=>{const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,reach=flow(0,SPAWN),ok=[];for(let i=0;i<nav.n*nav.n;i++)if(reach[i]>=0){const x=(i%nav.n)-HALF+.5,z=Math.floor(i/nav.n)-HALF+.5;if(z>1&&z<HALF-2&&Math.abs(x)<HALF-2&&Math.hypot(x,z-SPAWN)>5)ok.push([x,z])}
  const pick=(gap,sky)=>{for(let g=gap;g>1;g--)for(let i=0;i<120;i++){const p=ok[Math.floor(rnd()*ok.length)];if([...loot,...pads].some(l=>Math.hypot(l.x-p[0],l.z-p[1])<g)||sky&&boxes.some(b=>Math.abs(b.x-p[0])<b.w/2+1.5&&Math.abs(b.z-p[1])<b.d/2+1.5))continue;return p}return ok[0]};
- for(const type of['ammo','ammo','ammo','heal','gun']){const[x,z]=pick(9);addLoot(type,x,z,0);addLoot(type,-x,-z,0)}
+ for(const type of['ammo','ammo','ammo','heal','gun']){const[x,z]=pick(9);addLoot(type,x,z,0);addLoot(type,-x,-z,0)}if(pads.length)return;
  const[x,z]=pick(5,true);for(const s of[1,-1]){pads.push({x:x*s,z:z*s});cube(lootG,'#15181f',2,.1,2,x*s,.07,z*s);cube(lootG,glow('#ffd21f'),1.5,.12,1.5,x*s,.08,z*s,false)}};
-const MAPS={block:['라이벌맵'],river:['은하리'],expo:['엑스포 광장']};
+let park=null;const buildPark=()=>{HALF=24;SPAWN=20;BASE=0;zone=-1;lightSet(true);if(!park)park=PK4.make({std:p=>std(p,'plain'),lit:lit3,cam,px:()=>R3.domElement.height});world=park.G;world.position.set(0,0,0);scene.add(world);boxes=park.B.map(b=>({...b}));pads=park.pads.map(p=>({...p}));
+ scene.background=new THREE.Color('#1a1238');scene.fog.color.set('#2a1a4c');scene.fog.near=55;scene.fog.far=420;cam.far=1200;sun.position.set(-46,74,44);Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:220});sun.shadow.camera.updateProjectionMatrix();makeNav();stock(20261231)};
+const MAPS={block:['라이벌맵'],river:['은하리'],expo:['엑스포 광장'],...PK4?{park:['놀이공원']}:{}};
 
 const PLAY=[['혼자 하기','컴퓨터와 대결'],['친구와 함께','온라인 대결'],['혼자 미션 깨기','은하리 탐험']];
 const unitN=()=>S.unit==12?'전 단원 섞기':U[S.unit].n;
@@ -694,7 +699,7 @@ const dlgShut=()=>{if($('#dlg').hidden)return;$('#dlg').hidden=true;dlgK='';dlgB
 let mx=null;
 const castK=()=>S.pm==2?1:S.np>1?3:S.pm==1?2:0;
 const menuCast=()=>{const m=mode=='menu',p=castK();if(!mx){mx=[];const A=['#22252e','#e8c23a','#c96a2b','#5b3418'],F=['#2a1a12','#5b3418','#e8c23a','#6b6f78','#22252e'],W=['burst','rpg','xbow','bow','blaster'];const a=(p,n,c,h,st,an,gun,x,z,ry)=>{const g=avatar(c,h,st,an,gun);Object.assign(g,{pl:p,n,at:[x,z,ry],visible:false});scene.add(g);mx.push(g)};a(2,1,'#23a455','#22252e',1,0,'xbow',.85,0,-.28);for(let i=0;i<5;i++){const x=.62+i*.74,z=-i*.55;if(i)a(3,i+1,'#1479f0',A[i-1],i%4,0,W[i-1],-x,z,.32+i*.03);a(3,i+1,'#f0402f',F[i],i%4,1,W[(i+1)%5],x,z,-.32-i*.03)}}
- for(const g of mx)g.visible=m&&g.pl==p&&g.n<=S.np;if(S.map=='expo'&&expo){world.position.set(m&&p==1?17:0,0,m?-186:0);expo.play(clock)}};
+ for(const g of mx)g.visible=m&&g.pl==p&&g.n<=S.np;if(S.map=='expo'&&expo){world.position.set(m&&p==1?17:0,0,m?-186:0);expo.play(clock)}if(S.map=='park'&&park){world.position.z=m?-20:0;park.play(clock,GX?GX.LEVEL:1)}};
 const menuStep=()=>{const p=castK(),Z=14.6,r=$('#vs').getBoundingClientRect(),suit=SHIRT[S.shirt][3]?.55:0;mine.visible=true;foe.visible=p==0;vm.visible=false;
  mine.position.set([-.85,0,-.85,-.62][p],BASE,Z);mine.rotation.y=[.28,.12,.28,.3][p]+Math.sin(clock)*.06;foe.position.set(.85,BASE,Z);foe.rotation.y=-.28+Math.sin(clock+1)*.06;pose(mine,clock,0,false);pose(foe,clock,0,false);
  const wave=g=>{g.arms[0].rotation.x=-2.7;g.arms[0].rotation.z=.25+Math.sin(clock*5)*.22};mine.arms[0].rotation.z=0;if(p==1||p==2)wave(mine);
@@ -894,7 +899,7 @@ const mapHist=w=>{if(S.map=='river'&&zone>=0)(M.hist=M.hist||[]).push([zone,w])}
 const mapRound=()=>{const h=M.hist||[],o={};h.forEach(([z,w])=>o[z]=w>0?{t:'승리!',ok:1}:w<0?{t:'아쉬움'}:{t:'비김'});return mapCard(`${M.team?'다음 경기장':M.round+'라운드'} · ${placeName()}`,h.length?`지금까지 이긴 곳 <b>${h.filter(x=>x[1]>0).length}곳</b>`:'첫 경기장이에요. 단지 지도에서 위치를 확인해요!',o,[...h.map(x=>x[0]),zone])};
 const mapTour=k=>{const a=tourOf(),o={};a.forEach((n,i)=>{if(n)o[i]={t:'★'.repeat(n),ok:1}});return mapCard(`은하리 탐험 · ${dong(k)}`,`깬 동 <b>${a.filter(Boolean).length} / 8</b> · 이번 미션은 <b>${TOUR[k].n}</b>`,o,Array.from({length:k+1},(_,i)=>i))};
 
-const NV=10,NID='bytaion-mathrival-';
+const NV=PK4?11:10,NID='bytaion-mathrival-';
 const NA=['용감한','빠른','씩씩한','똑똑한','반짝이는','신나는','힘센','날쌘','침착한','유쾌한','멋진','번개 같은','든든한','재빠른','당당한','행복한'];
 const NB=['호랑이','독수리','돌고래','판다','여우','사자','펭귄','고래','다람쥐','치타','부엉이','곰','토끼','용','로봇','수달'];
 const own=(o,k)=>typeof k=='string'&&Object.prototype.hasOwnProperty.call(o,k);

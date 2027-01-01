@@ -4,13 +4,13 @@ const arg=k=>(new RegExp('[?&]'+k+'=([\\w.]+)').exec(location.search)||[])[1];
 const ok=typeof Post!='undefined'&&Post.ok&&typeof PBR!='undefined'&&PBR.ok&&arg('gfx')!='off';
 if(ok)Object.assign(Post.opt,{cap:1.5,aces:true});
 const LEVEL=[{n:0,step:5,leaf:0},{sky:1,n:110,pool:1,sway:.6,amb:1,leaf:.5,wet:1,tex:1,step:3},{sky:1,n:220,pool:1,sway:1,amb:1,leaf:1,wet:1,tex:1,step:0}];
-const MAP={base:{fog:.008},block:{fog:.0095},river:{fog:.0048},expo:{fog:.0044,water:[[13.4,0],[-13.4,0]]}};
+const MAP={base:{fog:.008},block:{fog:.0095},river:{fog:.0048},expo:{fog:.0044,water:[[13.4,0],[-13.4,0]]},park:{fog:.0042,hour:21.5}};
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),C=ok?[new THREE.Color(),new THREE.Color()]:0,mix=(a,b,t)=>'#'+C[0].set(a).lerp(C[1].set(b),cl(t)).getHexString();
 let G,P,cur='',want='auto',lv=-1,L=LEVEL[2],len=0,moon=null,next=0,t=0;
 
 const now=()=>{const d=new Date(),h=arg('hour');if(h!==undefined)d.setHours(+h|0,(+h%1)*60);return d};
-const tod=()=>{const d=now(),h=d.getHours()+d.getMinutes()/60,[U,D]=G.sunTimes(),up=U[d.getMonth()],dn=D[d.getMonth()],q=(h-up)/(dn-up),
+const tod=()=>{const d=now(),h=(MAP[cur]||MAP.base).hour??d.getHours()+d.getMinutes()/60,[U,D]=G.sunTimes(),up=U[d.getMonth()],dn=D[d.getMonth()],q=(h-up)/(dn-up),
  el=q>=0&&q<=1?Math.sin(Math.PI*q):-Math.sin(Math.PI*((h-dn+24)%24)/(24-dn+up)),day=cl(el),night=el<0?cl(.6-el*3):0,low=el>-.25?cl(1-Math.abs(el)*3.2):0,am=h<12.5;
  return{h,el,day,night,low,ang:Math.PI*cl(q),lights:Math.max(night,low*.6),
   top:mix(mix('#3a6aa6','#0a1230',night),'#3b4f8a',low*.5),mid:mix(mix('#9fb9cf','#121b38',night),am?'#e8a98a':'#d9825a',low),
