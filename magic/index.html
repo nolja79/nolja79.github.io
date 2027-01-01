@@ -13,7 +13,7 @@
 <meta name="description" content="마법 지팡이로 겨루는 3D 결투 게임. 문제를 풀면 마법이 강해져요.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BYTAION"><meta property="og:url" content="https://nolja79.github.io/magic/"><meta property="og:title" content="율율이의 매직라이벌"><meta property="og:description" content="마법 지팡이로 겨루는 3D 결투 게임. 휴대폰과 PC에서 친구와 함께!"><meta property="og:image" content="https://nolja79.github.io/magic/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=1.2.0-mybxbb9e">
+<link rel="stylesheet" href="style.css?v=1.3.0-mycdo1bf">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -41,14 +41,15 @@
  <div id="book" hidden></div>
 </div>
 <div id="ov" hidden></div>
+<script src="broom_menu.js?v=1.3.0-mycdo1bf"></script>
 <script>
 (()=>{
 const add=(u,ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.append(s)};
 const LT=window.LOADT={zero:(()=>{try{if(/[?&]in=1/.test(location.search)&&parent!==window)return parent.LT0||parent.performance.timeOrigin}catch(e){}return window.LT0||performance.timeOrigin})(),ready:0,full:0},now=()=>performance.timeOrigin+performance.now();
-const after=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.ready=now();add('info.js?v=1.2.0-mybxbb9e');if(typeof PBR!='undefined'&&PBR.ok)add('ktx2.js?v=1.2.0-mybxbb9e',()=>add('pbr_tex.js?v=1.2.0-mybxbb9e',()=>PBR.tex().then(()=>{if(PBR.texAt)LT.full=now()})))}))};
-const early=()=>{for(const u of ['three.min.js','math.js?v=1.2.0-mybxbb9e','pack1.js','pack2.js','pack3.js','postprocessing.min.js','post.js?v=1.2.0-mybxbb9e','pbr_env.js?v=1.2.0-mybxbb9e','pbr.js?v=1.2.0-mybxbb9e','three.quarks.min.js','fx.js?v=1.2.0-mybxbb9e','phys.js?v=1.2.0-mybxbb9e','config.js?v=1.2.0-mybxbb9e','count.js?v=1.2.0-mybxbb9e','net.js?v=1.2.0-mybxbb9e','world.js?v=1.2.0-mybxbb9e','game.js?v=1.2.0-mybxbb9e']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=u;document.head.append(l)}};
+const after=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.ready=now();add('info.js?v=1.3.0-mycdo1bf');if(typeof PBR!='undefined'&&PBR.ok)add('ktx2.js?v=1.3.0-mycdo1bf',()=>add('pbr_tex.js?v=1.3.0-mycdo1bf',()=>PBR.tex().then(()=>{if(PBR.texAt)LT.full=now()})))}))};
+const early=()=>{for(const u of ['three.min.js','math.js?v=1.3.0-mycdo1bf','pack1.js','pack2.js','pack3.js','postprocessing.min.js','post.js?v=1.3.0-mycdo1bf','pbr_env.js?v=1.3.0-mycdo1bf','pbr.js?v=1.3.0-mycdo1bf','three.quarks.min.js','fx.js?v=1.3.0-mycdo1bf','phys.js?v=1.3.0-mycdo1bf','config.js?v=1.3.0-mycdo1bf','count.js?v=1.3.0-mycdo1bf','net.js?v=1.3.0-mycdo1bf','world.js?v=1.3.0-mycdo1bf','game.js?v=1.3.0-mycdo1bf']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=u;document.head.append(l)}};
 const chain=(l,i=0)=>i<l.length?add(l[i],()=>chain(l,i+1)):after();
-const start=()=>{document.getElementById('menu').hidden=false;early();add('three.min.js',()=>add('math.js?v=1.2.0-mybxbb9e',()=>loadPacks(()=>{const go5=()=>chain(['config.js?v=1.2.0-mybxbb9e','count.js?v=1.2.0-mybxbb9e','net.js?v=1.2.0-mybxbb9e','world.js?v=1.2.0-mybxbb9e','game.js?v=1.2.0-mybxbb9e']),go4=()=>add('phys.js?v=1.2.0-mybxbb9e',go5,go5);const go3=()=>add('three.quarks.min.js',()=>add('fx.js?v=1.2.0-mybxbb9e',go4,go4),go4);const b=()=>add('pbr.js?v=1.2.0-mybxbb9e',go3,go3),d=()=>add('pbr_env.js?v=1.2.0-mybxbb9e',b,go3);add('postprocessing.min.js',()=>add('post.js?v=1.2.0-mybxbb9e',d,d),d)})))};
+const start=()=>{document.getElementById('menu').hidden=false;early();add('three.min.js',()=>add('math.js?v=1.3.0-mycdo1bf',()=>loadPacks(()=>{const go5=()=>chain(['config.js?v=1.3.0-mycdo1bf','count.js?v=1.3.0-mycdo1bf','net.js?v=1.3.0-mycdo1bf','world.js?v=1.3.0-mycdo1bf','game.js?v=1.3.0-mycdo1bf']),go4=()=>add('phys.js?v=1.3.0-mycdo1bf',go5,go5);const go3=()=>add('three.quarks.min.js',()=>add('fx.js?v=1.3.0-mycdo1bf',go4,go4),go4);const b=()=>add('pbr.js?v=1.3.0-mycdo1bf',go3,go3),d=()=>add('pbr_env.js?v=1.3.0-mycdo1bf',b,go3);add('postprocessing.min.js',()=>add('post.js?v=1.3.0-mycdo1bf',d,d),d)})))};
 const base=location.href.split(/[?#]/)[0],code=(/[?&#]r=?(\d{6})/.exec(location.search+location.hash)||[])[1],inner=/[?&]in=1/.test(location.search);
 if(code)history.replaceState(null,'',base+(inner?'?in=1':'')+'#r'+code);
 const go=()=>{
